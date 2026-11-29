@@ -26,9 +26,14 @@ Step-by-step guides from basic agent creation to multi-agent orchestration.
 | [`18-self-improving-agents`](./18-self-improving-agents/) | `load_tools_from_directory`, dynamic system prompt, AgentCore Memory + Runtime | Build a self-extending, self-modifying, autonomous agent and deploy it (6 steps, AIM308) |
 | [`19-structured-output`](./19-structured-output/) | Structured Output, Pydantic validation, `structured_output_model`, `field_validator` | Get validated, typed Pydantic objects back from agents instead of free-form text |
 | [`20-session-management`](./20-session-management/) | `SessionManager`, `FileSessionManager`, `S3SessionManager`, `SessionRepository` | Persist agent state across restarts with pluggable backends |
+| [`21-agent-application`](./21-agent-application/) | Agent loop, deployment, hooks, MCP tools, memory, model routing | Build, integrate, deploy, operate, and extend one support application through a 25-lesson workshop. |
 
 ## Getting Started
 
 Start with [`01-first-agent`](./01-first-agent/) if you're new to Strands Agents, then progress in order.
+
+Prefer a guided project? [`Build an Agent Application`](./21-agent-application/)
+progresses from a first agent to a deployed and observable support application
+with advanced integrations.
 
 [Strands Agents Documentation](https://strandsagents.com/)

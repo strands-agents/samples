@@ -13,9 +13,14 @@ Step-by-step guides from basic agent creation to advanced patterns.
 | [`05-agent-state`](./05-agent-state/) | Manage agent state |
 | [`06-browser-agent`](./06-browser-agent/) | Build browser-based agents |
 | [`07-express-chatbot`](./07-express-chatbot/) | Express chatbot with SSE streaming, Zod tools and MCP |
+| [`08-agent-application`](./08-agent-application/) | Build, integrate, deploy, operate, and extend one support application through a 25-lesson workshop. |
 
 ## Getting Started
 
 Start with [`01-first-agent`](./01-first-agent/) if you're new to Strands Agents, then progress in order.
+
+Prefer a guided project? [`Build an Agent Application`](./08-agent-application/)
+progresses from a first agent to a deployed and observable support application
+with advanced integrations.
 
 [Strands Agents Documentation](https://strandsagents.com/)
