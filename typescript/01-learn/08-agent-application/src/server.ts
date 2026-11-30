@@ -56,7 +56,7 @@ app.post("/api/chat", async (request, response) => {
     response.json(await chats.get(chat)!.send(message));
   } catch (error) {
     chats.delete(chat);
-    console.error(error);
+    console.error("Support request failed; details intentionally omitted.");
     response.status(500).json({ error: "The agent hit an error. Please try that turn again." });
   }
 });
@@ -65,11 +65,9 @@ app.use(express.static(fileURLToPath(new URL("../web", import.meta.url))));
 
 const server = app.listen(runtime.port, runtime.host, () => {
   readiness.markReady();
-  console.log(`Open http://${runtime.host}:${runtime.port}`);
+  console.log("Support server is ready.");
   if (runtime.persistSessions) {
-    console.log(
-      `Conversation snapshots are stored under ${runtime.sessionDir}`,
-    );
+    console.log("Conversation snapshot persistence is enabled.");
   }
 });
 

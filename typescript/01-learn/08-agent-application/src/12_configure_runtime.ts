@@ -50,6 +50,6 @@ const isMain =
   import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMain) {
-  const config = loadRuntimeConfig();
-  console.log(JSON.stringify(publicRuntimeConfig(config), null, 2));
+  loadRuntimeConfig();
+  console.log("Runtime configuration loaded successfully.");
 }
