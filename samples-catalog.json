@@ -1,56 +1,858 @@
 {
   "version": 1,
-  "collections": [
-    {
-      "id": "learn",
-      "label": "Learn",
-      "description": "Guided projects for learning advanced Strands patterns.",
-      "samples": [
-        "python/01-learn/18-self-improving-agents",
-        "typescript/01-learn/07-express-chatbot"
-      ]
-    },
-    {
-      "id": "deploy",
-      "label": "Deploy",
-      "description": "Take Strands applications from local development to production.",
-      "samples": [
-        "python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration",
-        "typescript/02-deploy/02-nextjs-vercel-adapter"
-      ]
-    },
-    {
-      "id": "industry-use-cases",
-      "label": "Industry use cases",
-      "description": "Apply Strands to real operational and business workflows.",
-      "samples": [
-        "python/04-industry-use-cases/software-engineering/lambda-error-analysis-agent"
-      ]
-    },
-    {
-      "id": "technical-use-cases",
-      "label": "Technical use cases",
-      "description": "Solve common engineering problems with complete Strands implementations.",
-      "samples": [
-        "python/05-technical-use-cases/fastapi-strands-production-starter",
-        "python/05-technical-use-cases/steering/library-book-renewal-agent",
-        "python/06-evaluate/red-teaming"
-      ]
-    },
-    {
-      "id": "user-experiences",
-      "label": "User experiences",
-      "description": "Build interactive agent interfaces and human approval flows.",
-      "samples": [
-        "python/07-ux-demos/human-in-the-loop-approval-agent",
-        "python/07-ux-demos/dynamic-ui",
-        "typescript/03-ux-demos/dynamic-ui"
-      ]
+  "collections": [],
+  "families": {
+    "agent-application": {
+      "kind": "workshop",
+      "title": "Build an Agent Application",
+      "description": "Learn the Strands agent loop in a support workflow, integrate it with a typed browser application, deploy and operate it, then extend it with advanced integrations.",
+      "level": "beginner",
+      "durationMinutes": 420,
+      "sections": [
+        {
+          "id": "agent-fundamentals",
+          "title": "Learn",
+          "description": "Build and test Riley's support agent with trusted tools, structured output, streaming, and deterministic contracts.",
+          "outcome": "A support-triage agent that can look up ORD-123, return validated results, stream responses, and pass deterministic checks.",
+          "level": "beginner",
+          "durationMinutes": 50,
+          "status": "available",
+          "topics": [
+            "Agent loop and model configuration",
+            "Tools and tool calling",
+            "Structured output",
+            "Streaming",
+            "Deterministic testing"
+          ]
+        },
+        {
+          "id": "build-the-application",
+          "title": "Integrate",
+          "description": "Place the tested agent behind typed UI, HTTP, browser-action, and session boundaries.",
+          "outcome": "A local support application with typed components, a chat API, validated UI actions, and durable conversations.",
+          "level": "beginner",
+          "durationMinutes": 70,
+          "status": "available",
+          "topics": [
+            "Typed UI",
+            "Agent-generated UI",
+            "HTTP APIs",
+            "Validated actions",
+            "Session management"
+          ]
+        },
+        {
+          "id": "deploy-and-operate",
+          "title": "Deploy",
+          "description": "Package the application and verify a portable runtime contract before adding a provider-specific deployment target.",
+          "outcome": "A deployable application with runtime configuration, secret handling, health checks, smoke tests, and a documented cleanup path.",
+          "level": "intermediate",
+          "durationMinutes": 90,
+          "status": "available",
+          "topics": [
+            "Docker packaging",
+            "Runtime configuration and secrets",
+            "Health, readiness, and graceful shutdown",
+            "Deployment smoke tests",
+            "Cleanup and rollback planning"
+          ]
+        },
+        {
+          "id": "production-readiness",
+          "title": "Operate",
+          "description": "Observe, approve, and recover the support workflow under production-like failures.",
+          "outcome": "An observable support service with explicit failure behavior, approval points, and authorization boundaries.",
+          "level": "intermediate",
+          "durationMinutes": 90,
+          "status": "available",
+          "topics": [
+            "Hooks and lifecycle events",
+            "Traces and metrics",
+            "Retry and failure handling",
+            "Interrupts and human approval",
+            "Authorization boundaries"
+          ]
+        },
+        {
+          "id": "advanced-patterns",
+          "title": "Extend",
+          "description": "Add protocol integrations, longer-lived context, and model-selection strategies where the SDKs share matching capabilities.",
+          "outcome": "A path for extending the support application with MCP tools, memory, long-conversation context management, model routing, and optimization.",
+          "level": "advanced",
+          "durationMinutes": 120,
+          "status": "available",
+          "topics": [
+            "MCP tools",
+            "Long-term memory",
+            "Context management for long conversations",
+            "Model routing",
+            "Cost, latency, and quality tradeoffs"
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "id": "first-agent",
+          "sectionId": "agent-fundamentals",
+          "title": "Create your first agent",
+          "description": "Configure a model, add a system prompt, and invoke a minimal agent.",
+          "story": "Riley opens the support chat because order ORD-123 has not arrived. Before the application can inspect an order, it needs an assistant with a clear role, a safe boundary, and a useful first response.",
+          "concepts": [
+            "Model and agent configuration",
+            "System prompts as behavioral boundaries",
+            "One-turn invocation and result handling"
+          ],
+          "walkthrough": "Create the smallest complete support agent: select the model, state that it must not invent order status, disable automatic printing so the application owns presentation, and invoke one turn. A typical response greets Riley and explains how the assistant can help without claiming to know where the package is.",
+          "tryIt": "Run the lesson once, then change Riley's message to ask for the current status of ORD-123. Inspect whether the assistant stays within its role and avoids claiming a status before a data source exists. If it does not, tighten the system prompt and run the request again.",
+          "challenge": "Tighten the system prompt so the assistant asks for an order ID when one is missing while keeping the response concise.",
+          "checkpoint": "Inspect a response shaped by the configured support role without a claimed order status.",
+          "sources": {
+            "python": {
+              "path": "01_first_agent.py",
+              "run": "python 01_first_agent.py"
+            },
+            "typescript": {
+              "path": "src/01_first_agent.ts",
+              "run": "npm run lesson:1"
+            },
+            "rust": {
+              "path": "examples/first_agent.rs",
+              "run": "cargo run --features bedrock --example first_agent"
+            }
+          }
+        },
+        {
+          "id": "add-a-tool",
+          "sectionId": "agent-fundamentals",
+          "title": "Add a tool",
+          "description": "Give the agent a deterministic order-status capability.",
+          "story": "The assistant can talk to Riley, but conversation alone cannot answer the question that matters: where is ORD-123? Connect the model to a trusted lookup so facts come from application code rather than model memory.",
+          "concepts": [
+            "Typed tool definitions",
+            "Tool calling and tool selection",
+            "Deterministic business data"
+          ],
+          "walkthrough": "Register the order-status tool with the agent and instruct it to use trusted data before discussing an order. The model decides when to call the tool, while the application normalizes the order ID and returns the stable status, expected delivery, and next action.",
+          "tryIt": "Ask for ORD-123 and inspect the tool trace and response. In a typical run, the agent uses the order-status tool and reports the in-transit fixture with Friday delivery. Then try an unknown order and inspect the tool's stable not-found result.",
+          "challenge": "Add a second deterministic order fixture and verify the agent selects the correct record for each customer request.",
+          "checkpoint": "In a typical run, the trace includes the order-status tool and the response reflects the known ORD-123 fixture.",
+          "sources": {
+            "python": {
+              "path": "02_add_a_tool.py",
+              "run": "python 02_add_a_tool.py"
+            },
+            "typescript": {
+              "path": "src/02_add_a_tool.ts",
+              "run": "npm run lesson:2"
+            },
+            "rust": {
+              "path": "examples/add_a_tool.rs",
+              "run": "cargo run --features bedrock --example add_a_tool"
+            }
+          }
+        },
+        {
+          "id": "structured-output",
+          "sectionId": "agent-fundamentals",
+          "title": "Return structured output",
+          "description": "Validate the support result against a typed schema.",
+          "story": "Riley now receives a grounded answer, but the rest of the support application cannot reliably route or display free-form prose. Turn the result into a contract that application code can validate and consume.",
+          "concepts": [
+            "Schema-constrained model output",
+            "Typed deserialization",
+            "Stable application contracts"
+          ],
+          "walkthrough": "Define the support-triage fields the application needs, pass that schema with the request, and read the validated value from the agent result. The tool still supplies the facts; structured output makes the final handoff predictable across model wording changes.",
+          "tryIt": "Run the lesson and inspect the customer, normalized order ID, status, and next action fields. Compare the typed object with the prose from the previous lesson and identify which values a UI could render directly.",
+          "challenge": "Add an expected-delivery field to the output contract and update the prompt so the validated record carries the complete order status.",
+          "checkpoint": "The response validates as a typed support-triage record.",
+          "sources": {
+            "python": {
+              "path": "03_structured_output.py",
+              "run": "python 03_structured_output.py"
+            },
+            "typescript": {
+              "path": "src/03_structured_output.ts",
+              "run": "npm run lesson:3"
+            },
+            "rust": {
+              "path": "examples/structured_output.rs",
+              "run": "cargo run --features bedrock --example structured_output"
+            }
+          }
+        },
+        {
+          "id": "stream-responses",
+          "sectionId": "agent-fundamentals",
+          "title": "Stream responses",
+          "description": "Handle incremental model output as it arrives.",
+          "story": "The support result is trustworthy and typed, but Riley still sees nothing until the entire turn finishes. Stream the response so the application can acknowledge progress while tools and model output arrive.",
+          "concepts": [
+            "Asynchronous agent streams",
+            "Incremental text events",
+            "Final-result lifecycle"
+          ],
+          "walkthrough": "Invoke the same grounded support turn through the streaming API and consume events as they arrive. Print text deltas immediately while allowing tool activity and the final agent result to complete through the same stream lifecycle.",
+          "tryIt": "Run the lesson in a terminal and watch the response appear incrementally. Compare the time to first visible text with the non-streaming lesson, without assuming the final wording will be identical.",
+          "challenge": "Track whether each event contains text, tool activity, or the final result and print a small event label without changing the customer-facing response.",
+          "checkpoint": "Text appears incrementally before the final agent result.",
+          "sources": {
+            "python": {
+              "path": "04_stream_responses.py",
+              "run": "python 04_stream_responses.py"
+            },
+            "typescript": {
+              "path": "src/04_stream_responses.ts",
+              "run": "npm run lesson:4"
+            },
+            "rust": {
+              "path": "examples/stream_responses.rs",
+              "run": "cargo run --features bedrock --example stream_responses"
+            }
+          }
+        },
+        {
+          "id": "test-your-agent",
+          "sectionId": "agent-fundamentals",
+          "title": "Test deterministic behavior",
+          "description": "Separate model-dependent behavior from deterministic support logic and run offline checks.",
+          "story": "Riley's wording may vary from turn to turn, but order normalization, known status, and escalation rules must not. Draw a test boundary around the business behavior the support team is promising.",
+          "concepts": [
+            "Probabilistic versus deterministic behavior",
+            "Offline contract tests",
+            "Stable fixtures and normalization"
+          ],
+          "walkthrough": "Exercise the shared support functions without credentials, network access, or a model call. Verify friendly order IDs normalize correctly, ORD-123 resolves to the known fixture, and the stable checkpoint summary contains the promised status and delivery.",
+          "tryIt": "Run the lesson and the language's full test command with network access disabled. Change the fixture status temporarily and observe which assertion catches the contract change.",
+          "challenge": "Add tests for an unknown order and a blank support-case reason so the failure paths are as explicit as the happy path.",
+          "checkpoint": "The deterministic support contract passes without a model or network.",
+          "sources": {
+            "python": {
+              "path": "05_test_your_agent.py",
+              "run": "python 05_test_your_agent.py"
+            },
+            "typescript": {
+              "path": "src/05_test_your_agent.ts",
+              "run": "npm run lesson:5"
+            },
+            "rust": {
+              "path": "examples/test_your_agent.rs",
+              "run": "cargo run --example test_your_agent"
+            }
+          }
+        },
+        {
+          "id": "define-ui-contract",
+          "sectionId": "build-the-application",
+          "title": "Define a typed UI contract",
+          "description": "Describe the exact status cards, forms, buttons, and text the agent may render.",
+          "story": "The tested agent can produce reliable data, but Riley should not have to parse a paragraph to find the delivery date or next action. Define the small visual vocabulary the support application is willing to render.",
+          "concepts": [
+            "Discriminated component schemas",
+            "Generated JSON Schema",
+            "UI contracts as trust boundaries"
+          ],
+          "walkthrough": "Model text, status, form, and button components as a tagged union and generate the schema shared with the agent. Each component exposes only the fields the browser renderer understands, so unsupported UI cannot silently cross the application boundary.",
+          "tryIt": "Print the component schema and locate the discriminator for each supported type. Create a sample status component, then try an unknown type and confirm validation rejects it.",
+          "challenge": "Add a `priority` field with a constrained set of values to the status component and update its sample payload.",
+          "checkpoint": "The component catalog produces a schema that accepts the supported UI and rejects unknown component types.",
+          "sources": {
+            "python": {
+              "path": "06_define_ui_contract.py",
+              "run": "python 06_define_ui_contract.py"
+            },
+            "typescript": {
+              "path": "src/06_define_ui_contract.ts",
+              "run": "npm run lesson:6"
+            },
+            "rust": {
+              "path": "examples/define_ui_contract.rs",
+              "run": "cargo run --example define_ui_contract"
+            }
+          }
+        },
+        {
+          "id": "render-agent-ui",
+          "sectionId": "build-the-application",
+          "title": "Render agent-generated UI",
+          "description": "Add a validated render tool and return the components chosen for the current support turn.",
+          "story": "The application now knows what it can render, but the agent still returns only text. Let it choose a status card and the next useful control while keeping every component inside the validated catalog.",
+          "concepts": [
+            "Stateful render tools",
+            "Validated agent-generated UI",
+            "Text and component response contracts"
+          ],
+          "walkthrough": "Register a `render_ui` tool that accepts only the typed component list, collects components for the current turn, and returns them beside a short text reply. The prompt asks the agent to show the order status and offer the two-step support escalation flow without duplicating every field in prose.",
+          "tryIt": "Request the latest status for ORD-123 and inspect the `{ \"text\": ..., \"ui\": [...] }` result. Confirm that the status component contains the deterministic fixture and that the text remains brief.",
+          "challenge": "Ask the agent to offer support escalation after the status card and verify every returned action is one the application recognizes.",
+          "checkpoint": "In a typical run, the order-status request returns brief reply text and validated UI components for ORD-123.",
+          "sources": {
+            "python": {
+              "path": "07_render_agent_ui.py",
+              "run": "python 07_render_agent_ui.py"
+            },
+            "typescript": {
+              "path": "src/07_render_agent_ui.ts",
+              "run": "npm run lesson:7"
+            },
+            "rust": {
+              "path": "examples/render_agent_ui.rs",
+              "run": "cargo run --features bedrock --example render_agent_ui"
+            }
+          }
+        },
+        {
+          "id": "serve-chat-api",
+          "sectionId": "build-the-application",
+          "title": "Serve a chat application",
+          "description": "Expose the agent through a small HTTP endpoint and render its components in the browser.",
+          "story": "Riley's status card exists only in terminal JSON. Put a small HTTP boundary around the agent and connect the shared browser client so the support journey becomes an application someone can actually use.",
+          "concepts": [
+            "Chat API request and response contracts",
+            "Per-chat in-memory state",
+            "Browser rendering for typed components"
+          ],
+          "walkthrough": "Serve the static client and accept `POST /api/chat` requests containing a chat ID and message. Route each request to its conversation, return the validated text-and-UI payload, and let the browser render only the known component types.",
+          "tryIt": "Start the server, open the loopback URL, and ask where ORD-123 is. Trace the request from the browser to the agent and back to the rendered status card.",
+          "challenge": "Open a second browser profile or private window and confirm its chat ID receives independent in-memory conversation state.",
+          "checkpoint": "The local browser client can send a message and, in a typical model turn, render the returned support status.",
+          "sources": {
+            "python": {
+              "path": "server.py",
+              "run": "python server.py"
+            },
+            "typescript": {
+              "path": "src/server.ts",
+              "run": "npm run lesson:8"
+            },
+            "rust": {
+              "path": "examples/serve_chat_api.rs",
+              "run": "cargo run --features bedrock --example serve_chat_api"
+            }
+          }
+        },
+        {
+          "id": "handle-ui-actions",
+          "sectionId": "build-the-application",
+          "title": "Handle forms and button actions",
+          "description": "Turn browser interactions into validated messages the agent can safely act on.",
+          "story": "Riley can see the order status, but the escalation button and form become untrusted input when they cross back into the server. Validate the action boundary before the agent or a support tool can act on it.",
+          "concepts": [
+            "Allowlisted UI actions",
+            "Payload validation",
+            "Safe browser-to-agent round trips"
+          ],
+          "walkthrough": "Encode browser interactions as an explicit UI-action message, parse only recognized action names, and require string values in a JSON object. A request-support action renders the pre-filled form; a valid create-support-case action reaches the deterministic tool and returns CASE-123.",
+          "tryIt": "Run the offline action example, then use the browser to request support and submit a reason for ORD-123. Try an unknown action or malformed value and confirm it fails before reaching the model.",
+          "challenge": "Add a maximum length for the escalation reason and cover both the accepted boundary and rejection path with tests.",
+          "checkpoint": "A support form round-trips its action name and string values without accepting malformed payloads.",
+          "sources": {
+            "python": {
+              "path": "09_handle_ui_actions.py",
+              "run": "python 09_handle_ui_actions.py"
+            },
+            "typescript": {
+              "path": "src/09_handle_ui_actions.ts",
+              "run": "npm run lesson:9"
+            },
+            "rust": {
+              "path": "examples/handle_ui_actions.rs",
+              "run": "cargo run --example handle_ui_actions"
+            }
+          }
+        },
+        {
+          "id": "persist-conversations",
+          "sectionId": "build-the-application",
+          "title": "Persist conversations across restarts",
+          "description": "Give each browser chat a durable session and restore its agent history after a server restart.",
+          "story": "Riley can complete the support flow, but an application restart erases the conversation and forces the customer to repeat the problem. Give each browser chat a durable session so the support context survives the process.",
+          "concepts": [
+            "Stable browser chat identifiers",
+            "Session managers and local storage",
+            "Conversation restoration across restarts"
+          ],
+          "walkthrough": "Keep the chat UUID in browser storage, attach the same ID to each API request, and create the agent with a file-backed session manager. The server restores the prior message history when it sees that chat again after a restart.",
+          "tryIt": "Start the persistent server, discuss ORD-123, stop the process, and restart it without clearing the browser. Continue the conversation and verify the agent retains the earlier support context.",
+          "challenge": "Use a separate session directory, create two browser chats, and inspect how their snapshots remain isolated.",
+          "checkpoint": "After a server restart, the same browser chat loads its prior order-support history before continuing.",
+          "sources": {
+            "python": {
+              "path": "10_persist_conversations.py",
+              "run": "python 10_persist_conversations.py"
+            },
+            "typescript": {
+              "path": "src/10_persist_conversations.ts",
+              "run": "npm run lesson:10"
+            },
+            "rust": {
+              "path": "examples/persist_conversations.rs",
+              "run": "cargo run --features bedrock --example persist_conversations"
+            }
+          }
+        },
+        {
+          "id": "package-for-deployment",
+          "sectionId": "deploy-and-operate",
+          "title": "Package the application with Docker",
+          "description": "Build a portable Docker image for the support application.",
+          "story": "Riley's support flow works on a developer machine, but a deployment platform needs one repeatable artifact. Package the application so the same image moves through local testing and each deployment environment.",
+          "concepts": [
+            "Layered Docker builds",
+            "Declared application dependencies",
+            "Non-root runtime processes"
+          ],
+          "walkthrough": "Build a language-specific Docker image from the workshop's dependency metadata, copy only the files the service needs, and run the application as an unprivileged user. The image exposes the service port while leaving credentials and environment-specific values outside the image.",
+          "tryIt": "Build the image from the workshop directory and inspect its layers. Confirm that dependency installation is cached separately from application source and that no credential files enter the build context.",
+          "challenge": "Pin the base image by digest and generate a software bill of materials for the completed image.",
+          "checkpoint": "Docker builds a portable image with a non-root runtime entry point.",
+          "sources": {
+            "python": {
+              "path": "Dockerfile",
+              "run": "docker build -t strands-support-python ."
+            },
+            "typescript": {
+              "path": "Dockerfile",
+              "run": "docker build -t strands-support-typescript ."
+            },
+            "rust": {
+              "path": "Dockerfile",
+              "run": "docker build -t strands-support-rust ."
+            }
+          }
+        },
+        {
+          "id": "configure-runtime",
+          "sectionId": "deploy-and-operate",
+          "title": "Configure the runtime",
+          "description": "Validate runtime settings and keep secrets outside the application image.",
+          "story": "The image can run anywhere, but each environment supplies a different host, port, model, storage path, and credential source. Turn those values into a validated runtime contract instead of reading environment variables throughout the application.",
+          "concepts": [
+            "Typed runtime configuration",
+            "Secret injection and redaction",
+            "Fail-fast startup validation"
+          ],
+          "walkthrough": "Load the service host, port, model identifier, and session directory into one validated configuration object. Reject invalid ports and missing required values at startup, keep provider credentials in the deployment environment, and avoid printing secret contents in diagnostics.",
+          "tryIt": "Run the lesson with the default development settings, then supply an invalid port and inspect the startup error. Add a temporary secret value and confirm the diagnostic output reports only whether it is configured.",
+          "challenge": "Add an allowlisted environment name and reject configuration intended for a different deployment stage.",
+          "checkpoint": "The application accepts valid runtime settings, rejects invalid input, and does not expose secret values.",
+          "sources": {
+            "python": {
+              "path": "12_configure_runtime.py",
+              "run": "python 12_configure_runtime.py"
+            },
+            "typescript": {
+              "path": "src/12_configure_runtime.ts",
+              "run": "npm run lesson:12"
+            },
+            "rust": {
+              "path": "examples/configure_runtime.rs",
+              "run": "cargo run --example configure_runtime"
+            }
+          }
+        },
+        {
+          "id": "health-and-readiness",
+          "sectionId": "deploy-and-operate",
+          "title": "Add health and readiness checks",
+          "description": "Expose deployment probes and shut the service down cleanly.",
+          "story": "A scheduler can start the support service, but it still cannot tell whether the process is alive, ready for traffic, or draining. Add explicit runtime signals before putting Riley's requests behind a load balancer.",
+          "concepts": [
+            "Liveness and readiness probes",
+            "Dependency-aware startup state",
+            "Graceful shutdown"
+          ],
+          "walkthrough": "Expose separate health and readiness checks around the support API. Health reports that the process is running, while readiness reports that validated configuration and required application state are available. Handle the termination signal by stopping new work before the process exits.",
+          "tryIt": "Run the readiness-state lesson and inspect the starting, ready, dependency-failure, and draining states. Then start the service, request both probes, and send a termination signal to exercise its graceful-shutdown path.",
+          "challenge": "Add a readiness dependency that becomes unavailable and verify the health endpoint remains successful while readiness fails.",
+          "checkpoint": "The service reports distinct health and readiness states and stops accepting new work during shutdown.",
+          "sources": {
+            "python": {
+              "path": "13_health_and_readiness.py",
+              "run": "python 13_health_and_readiness.py"
+            },
+            "typescript": {
+              "path": "src/13_health_and_readiness.ts",
+              "run": "npm run lesson:13"
+            },
+            "rust": {
+              "path": "examples/health_and_readiness.rs",
+              "run": "cargo run --example health_and_readiness"
+            }
+          }
+        },
+        {
+          "id": "deployment-smoke-test",
+          "sectionId": "deploy-and-operate",
+          "title": "Run a deployment smoke test",
+          "description": "Verify a deployed service with bounded, contract-focused checks.",
+          "story": "The deployment reports success, but Riley still needs proof that the running service can accept a real support request. Add a smoke test that checks the public contract instead of trusting the deployment status alone.",
+          "concepts": [
+            "Bounded endpoint probes",
+            "Representative support requests",
+            "Schema-focused deployment verification"
+          ],
+          "walkthrough": "Probe health and readiness with short timeouts, then send one representative order-support request. Validate the HTTP status and response shape without asserting model wording, so the smoke test detects broken deployments without treating normal model variation as failure.",
+          "tryIt": "Run the smoke test against the local service, then point it at an unused port and inspect the actionable failure. Change the response schema temporarily and confirm the contract check catches it.",
+          "challenge": "Emit a machine-readable result that a deployment pipeline can attach to the release record.",
+          "checkpoint": "The smoke test confirms the service probes and support response contract within a fixed timeout.",
+          "sources": {
+            "python": {
+              "path": "14_smoke_test.py",
+              "run": "python 14_smoke_test.py"
+            },
+            "typescript": {
+              "path": "src/14_smoke_test.ts",
+              "run": "npm run lesson:14"
+            },
+            "rust": {
+              "path": "examples/smoke_test.rs",
+              "run": "cargo run --example smoke_test"
+            }
+          }
+        },
+        {
+          "id": "release-safety",
+          "sectionId": "deploy-and-operate",
+          "title": "Define rollback and cleanup",
+          "description": "Make promotion, rollback, and cleanup decisions explicit.",
+          "story": "A successful smoke test permits promotion, but a safe release also needs a known rollback target and an owner for temporary resources. Encode those decisions before the first production incident.",
+          "concepts": [
+            "Immutable release identifiers",
+            "Promotion and rollback gates",
+            "Cleanup ownership"
+          ],
+          "walkthrough": "Evaluate a candidate release against deterministic health, readiness, and smoke-test results. Promote only when every required signal passes; otherwise retain the current version and produce the rollback and cleanup actions that an operator must execute.",
+          "tryIt": "Run the passing release fixture, then fail one signal and inspect the rollback decision. Confirm the plan names the candidate artifact, previous artifact, session data policy, and temporary resources.",
+          "challenge": "Add a retention rule that keeps the previous two known-good artifacts and expires older releases.",
+          "checkpoint": "The release plan promotes only verified artifacts and always includes rollback and cleanup actions.",
+          "sources": {
+            "python": {
+              "path": "15_release_safety.py",
+              "run": "python 15_release_safety.py"
+            },
+            "typescript": {
+              "path": "src/15_release_safety.ts",
+              "run": "npm run lesson:15"
+            },
+            "rust": {
+              "path": "examples/release_safety.rs",
+              "run": "cargo run --example release_safety"
+            }
+          }
+        },
+        {
+          "id": "observe-lifecycle",
+          "sectionId": "production-readiness",
+          "title": "Observe the agent lifecycle",
+          "description": "Use hooks to follow invocations, model calls, and tool calling.",
+          "story": "The deployed application can serve Riley, but an operator cannot yet explain what happened inside a slow or failed turn. Capture the agent lifecycle without adding logging code to every tool.",
+          "concepts": [
+            "Hooks and lifecycle events",
+            "Event ordering",
+            "Safe operational logging"
+          ],
+          "walkthrough": "Register hooks around invocation and tool events, then record the event names and outcomes produced by one support turn. Keep prompts, credentials, and customer-provided values out of the operational log.",
+          "tryIt": "Run one known-order request and inspect the event sequence. Model and tool choices can vary, but the trace should preserve the order of the lifecycle events that occurred.",
+          "challenge": "Carry a request correlation identifier into each event without placing it in the model prompt.",
+          "checkpoint": "One support turn produces an ordered lifecycle trace without logging sensitive content.",
+          "sources": {
+            "python": {
+              "path": "16_observe_lifecycle.py",
+              "run": "python 16_observe_lifecycle.py"
+            },
+            "typescript": {
+              "path": "src/16_observe_lifecycle.ts",
+              "run": "npm run lesson:16"
+            },
+            "rust": {
+              "path": "examples/observe_lifecycle.rs",
+              "run": "cargo run --example observe_lifecycle"
+            }
+          }
+        },
+        {
+          "id": "emit-metrics",
+          "sectionId": "production-readiness",
+          "title": "Emit operational metrics",
+          "description": "Turn lifecycle observations into counters and latency measurements.",
+          "story": "A lifecycle trace explains one request, but the support team also needs stable measurements it can aggregate across many requests. Inspect the metrics that the SDK records for the same support turn.",
+          "concepts": [
+            "Invocation cycles and token usage",
+            "Tool and trace measurements",
+            "Structured metric snapshots"
+          ],
+          "walkthrough": "Read the invocation metrics returned with the agent result and print a structured snapshot of cycles, usage, traces, and tool measurements that the selected SDK exposes. Leave the final transport to an OpenTelemetry collector or the platform's metric client.",
+          "tryIt": "Run a known-order request and inspect the available counters and traces. Confirm that order IDs, messages, and other high-cardinality values do not become metric labels.",
+          "challenge": "Add a percentile calculation for recent invocation latency and alert when the sample crosses a fixed objective.",
+          "checkpoint": "The lesson exposes a bounded operational metric snapshot for one support turn.",
+          "sources": {
+            "python": {
+              "path": "17_emit_metrics.py",
+              "run": "python 17_emit_metrics.py"
+            },
+            "typescript": {
+              "path": "src/17_emit_metrics.ts",
+              "run": "npm run lesson:17"
+            },
+            "rust": {
+              "path": "examples/emit_metrics.rs",
+              "run": "cargo run --example emit_metrics"
+            }
+          }
+        },
+        {
+          "id": "handle-failures",
+          "sectionId": "production-readiness",
+          "title": "Handle retries and failures",
+          "description": "Retry transient failures without repeating unsafe work.",
+          "story": "A model endpoint can fail briefly, while invalid input and denied operations should fail immediately. Bound model retries so a transient outage does not turn into an unending request.",
+          "concepts": [
+            "Transient and terminal failures",
+            "Bounded backoff",
+            "Safe retry boundaries"
+          ],
+          "walkthrough": "Apply a bounded retry policy to transient model failures. Stop immediately for validation and authorization errors, and keep write-capable tools outside any application retry loop unless the operation has its own idempotency contract.",
+          "tryIt": "Run the normal request, then point the model configuration at an unavailable target and inspect the exhausted retry budget. Confirm the script surfaces the final error instead of retrying forever.",
+          "challenge": "Add deterministic jitter and expose retry exhaustion through the metric contract from the previous lesson.",
+          "checkpoint": "Transient model work has a finite recovery budget, while terminal and unsafe operations are not retried blindly.",
+          "sources": {
+            "python": {
+              "path": "18_handle_failures.py",
+              "run": "python 18_handle_failures.py"
+            },
+            "typescript": {
+              "path": "src/18_handle_failures.ts",
+              "run": "npm run lesson:18"
+            },
+            "rust": {
+              "path": "examples/handle_failures.rs",
+              "run": "cargo run --example handle_failures"
+            }
+          }
+        },
+        {
+          "id": "require-approval",
+          "sectionId": "production-readiness",
+          "title": "Require human approval",
+          "description": "Pause sensitive work and resume it with an explicit decision.",
+          "story": "Riley can request escalation, but some support cases carry account or fulfillment impact that requires a person to approve the action. Add a resumable approval point before the sensitive tool runs.",
+          "concepts": [
+            "Interrupts and resumable work",
+            "Approval payload validation",
+            "Deny-by-default behavior"
+          ],
+          "walkthrough": "Pause before the support-case operation, return a compact approval request, and resume only after receiving a validated approve or deny decision. Treat missing, malformed, and expired decisions as denials.",
+          "tryIt": "Run the denied path, then provide an explicit approval and resume the same invocation. Confirm the tool runs only after the approval response is supplied.",
+          "challenge": "Add an approval expiry and require the reviewer identity in the resume payload.",
+          "checkpoint": "Sensitive support work runs only after an explicit, validated approval decision.",
+          "sources": {
+            "python": {
+              "path": "19_require_approval.py",
+              "run": "python 19_require_approval.py"
+            },
+            "typescript": {
+              "path": "src/19_require_approval.ts",
+              "run": "npm run lesson:19"
+            },
+            "rust": {
+              "path": "examples/require_approval.rs",
+              "run": "cargo run --example require_approval"
+            }
+          }
+        },
+        {
+          "id": "authorize-tools",
+          "sectionId": "production-readiness",
+          "title": "Enforce authorization boundaries",
+          "description": "Limit tool access with an explicit actor and policy contract.",
+          "story": "Approval protects one sensitive operation, but the service still needs a consistent rule for which role may read an order or create a support case. Enforce that rule before tool calling crosses the application boundary.",
+          "concepts": [
+            "Role and tool context",
+            "Tool allowlists",
+            "Deny-by-default policy"
+          ],
+          "walkthrough": "Evaluate the current role and requested tool through one deterministic policy function. Allow order lookup for read-only roles, reserve case creation for the support role, and deny every unknown tool before business logic runs.",
+          "tryIt": "Run the viewer and support-role paths. Confirm the viewer can look up ORD-123 but cannot create a case, while the support role can perform both operations.",
+          "challenge": "Add tenant context and prove that identical order IDs in separate tenants remain isolated.",
+          "checkpoint": "Each actor receives the minimum tool access required for the support task.",
+          "sources": {
+            "python": {
+              "path": "20_authorize_tools.py",
+              "run": "python 20_authorize_tools.py"
+            },
+            "typescript": {
+              "path": "src/20_authorize_tools.ts",
+              "run": "npm run lesson:20"
+            },
+            "rust": {
+              "path": "examples/authorize_tools.rs",
+              "run": "cargo run --example authorize_tools"
+            }
+          }
+        },
+        {
+          "id": "connect-mcp",
+          "sectionId": "advanced-patterns",
+          "title": "Connect MCP tools",
+          "description": "Discover and use tools from an MCP server.",
+          "story": "The support application owns order data, but shipping policy changes belong to another service. Connect that service through MCP so the agent can discover the policy tool without copying its implementation into the application.",
+          "concepts": [
+            "MCP client connections",
+            "Remote tool discovery",
+            "External tool trust boundaries"
+          ],
+          "walkthrough": "Connect an MCP client to a shipping-policy server over the transport supported by the language SDK, discover its tools, and register an allowlisted policy tool with the support agent. Keep the connection lifecycle and agent-facing tool names explicit.",
+          "tryIt": "Start or select the lesson's MCP server, request the late-delivery policy for ORD-123, and inspect the discovered tool metadata. In a typical model-backed run, the agent can use the policy result in its answer.",
+          "challenge": "Add a second policy tool and allow only the read-only tools to enter the agent's tool catalog.",
+          "checkpoint": "The application discovers an allowlisted MCP tool and can use it during the support workflow.",
+          "sources": {
+            "python": {
+              "path": "21_connect_mcp.py",
+              "run": "python 21_connect_mcp.py"
+            },
+            "typescript": {
+              "path": "src/21_connect_mcp.ts",
+              "run": "npm run lesson:21"
+            },
+            "rust": {
+              "path": "examples/connect_mcp.rs",
+              "run": "cargo run --features mcp --example connect_mcp"
+            }
+          }
+        },
+        {
+          "id": "long-term-memory",
+          "sectionId": "advanced-patterns",
+          "title": "Add long-term memory",
+          "description": "Remember durable customer preferences across independent sessions.",
+          "story": "Session management restores one conversation, but Riley's communication preference should survive across separate support cases. Store only the durable fact instead of treating the entire transcript as memory.",
+          "concepts": [
+            "Long-term memory versus sessions",
+            "Scoped memory records",
+            "Explicit memory writes and reads"
+          ],
+          "walkthrough": "Store Riley's approved communication preference in a durable memory store, then search for that preference independently of the active conversation. Keep transient order status and support-case details out of long-term memory.",
+          "tryIt": "Save the preference, restart the lesson, and search for it again. Inspect the local memory files and confirm the full support transcript was not stored.",
+          "challenge": "Add customer scoping, expiry, and deletion controls so one customer cannot retrieve another customer's memory and can revoke a remembered preference.",
+          "checkpoint": "A durable preference survives beyond one conversation without retaining the full transcript.",
+          "sources": {
+            "python": {
+              "path": "22_long_term_memory.py",
+              "run": "python 22_long_term_memory.py"
+            },
+            "typescript": {
+              "path": "src/22_long_term_memory.ts",
+              "run": "npm run lesson:22"
+            },
+            "rust": {
+              "path": "examples/long_term_memory.rs",
+              "run": "cargo run --example long_term_memory"
+            }
+          }
+        },
+        {
+          "id": "manage-context",
+          "sectionId": "advanced-patterns",
+          "title": "Manage long conversations",
+          "description": "Bound the active conversation while preserving support-critical context.",
+          "story": "A long-running support conversation can outgrow the model's useful context window. Keep recent turns and the support facts Riley still needs without sending the entire transcript on every request.",
+          "concepts": [
+            "Conversation managers",
+            "Sliding context windows",
+            "Preserved support facts"
+          ],
+          "walkthrough": "Configure the SDK's conversation manager with a bounded strategy, add enough history to exercise it, and inspect the active message list and context measurements. Treat durable support facts as application state or memory instead of assuming every old turn will remain.",
+          "tryIt": "Generate the lesson conversation and inspect the retained message count or context measurements. Add more turns and observe when the configured strategy reduces the active history.",
+          "challenge": "Preserve the current order and unresolved escalation in explicit state, then test which details survive when older turns leave the active context.",
+          "checkpoint": "The active context uses a bounded management strategy while durable support facts remain outside transient history.",
+          "sources": {
+            "python": {
+              "path": "23_manage_context.py",
+              "run": "python 23_manage_context.py"
+            },
+            "typescript": {
+              "path": "src/23_manage_context.ts",
+              "run": "npm run lesson:23"
+            },
+            "rust": {
+              "path": "examples/manage_context.rs",
+              "run": "cargo run --example manage_context"
+            }
+          }
+        },
+        {
+          "id": "route-models",
+          "sectionId": "advanced-patterns",
+          "title": "Route requests across models",
+          "description": "Configure named model candidates with bounded failover.",
+          "story": "The support service should not depend on one model endpoint remaining available forever. Put multiple configured candidates behind one model router while keeping the support tools and application contract unchanged.",
+          "concepts": [
+            "Named model candidates",
+            "Routing strategies",
+            "Bounded failover"
+          ],
+          "walkthrough": "Create named primary and fallback model candidates, choose a routing strategy, and limit how many times one invocation may switch models. Give the router to the same support agent so tools and response handling remain independent of the selected model provider.",
+          "tryIt": "Run the request with both candidates configured, then point the primary candidate at an unavailable model and inspect the bounded fallback behavior. Restore the primary before continuing.",
+          "challenge": "Add another candidate and a routing rule that excludes models unavailable in the selected region.",
+          "checkpoint": "The support agent uses a model router with named candidates and a bounded fallback path.",
+          "sources": {
+            "python": {
+              "path": "24_route_models.py",
+              "run": "python 24_route_models.py"
+            },
+            "typescript": {
+              "path": "src/24_route_models.ts",
+              "run": "npm run lesson:24"
+            },
+            "rust": {
+              "path": "examples/route_models.rs",
+              "run": "cargo run --example route_models"
+            }
+          }
+        },
+        {
+          "id": "optimize-tradeoffs",
+          "sectionId": "advanced-patterns",
+          "title": "Balance cost, latency, and quality",
+          "description": "Evaluate model routes against an explicit operating objective.",
+          "story": "The router works, but choosing names such as fast and quality does not prove that the policy serves Riley well. Measure each candidate against the support contract and select the route that meets quality within the operating budget.",
+          "concepts": [
+            "Scenario-based quality checks",
+            "Latency and cost budgets",
+            "Policy selection from measured results"
+          ],
+          "walkthrough": "Evaluate candidate results against deterministic support requirements, record observed latency and estimated usage cost, and reject any route below the quality threshold. Select the lowest-cost candidate that meets both the quality and latency objectives.",
+          "tryIt": "Run the supplied candidate measurements and inspect why one route wins. Tighten the latency or quality objective and observe the policy change.",
+          "challenge": "Capture live measurements from the model-routing lesson and compare them with the deterministic fixture before updating the policy.",
+          "checkpoint": "The final routing policy selects only candidates that satisfy explicit quality, latency, and cost objectives.",
+          "sources": {
+            "python": {
+              "path": "25_optimize_tradeoffs.py",
+              "run": "python 25_optimize_tradeoffs.py"
+            },
+            "typescript": {
+              "path": "src/25_optimize_tradeoffs.ts",
+              "run": "npm run lesson:25"
+            },
+            "rust": {
+              "path": "examples/optimize_tradeoffs.rs",
+              "run": "cargo run --example optimize_tradeoffs"
+            }
+          }
+        }
+      ],
+      "samples": {
+        "python": "python/01-learn/21-agent-application",
+        "typescript": "typescript/01-learn/08-agent-application",
+        "rust": "rust/01-learn/01-agent-application"
+      }
     }
-  ],
+  },
   "samples": {
-    "python/01-learn/18-self-improving-agents": {
-      "title": "Self-Improving Agent Workshop",
+    "python/01-learn/21-agent-application": {
+      "title": "Build an Agent Application Workshop (Python)",
+      "family": "agent-application",
       "docs": [
         {
           "label": "Strands Agents documentation",
@@ -58,108 +860,9 @@
         }
       ]
     },
-    "python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration": {
-      "title": "A2A Shopping Assistant on AgentCore",
-      "docs": [
-        {
-          "label": "Agent-to-Agent",
-          "url": "https://strandsagents.com/latest/documentation/docs/user-guide/concepts/multi-agent/agent-to-agent/"
-        },
-        {
-          "label": "MCP tools",
-          "url": "https://strandsagents.com/latest/documentation/docs/user-guide/concepts/tools/mcp-tools/"
-        },
-        {
-          "label": "Deploy to Amazon Bedrock AgentCore",
-          "url": "https://strandsagents.com/latest/documentation/docs/user-guide/deploy/deploy_to_bedrock_agentcore/"
-        }
-      ]
-    },
-    "python/04-industry-use-cases/software-engineering/lambda-error-analysis-agent": {
-      "title": "AWS Lambda Failure Analysis Agent",
-      "docs": [
-        {
-          "label": "Strands Agents SDK",
-          "url": "https://strandsagents.com/latest/documentation/docs/"
-        }
-      ]
-    },
-    "python/05-technical-use-cases/fastapi-strands-production-starter": {
-      "title": "Production Agent API with FastAPI",
-      "docs": [
-        {
-          "label": "Strands Agents documentation",
-          "url": "https://strandsagents.com/"
-        },
-        {
-          "label": "Evaluation SDK",
-          "url": "https://strandsagents.com/docs/user-guide/evals-sdk/"
-        },
-        {
-          "label": "Session management",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/memory/overview/"
-        }
-      ]
-    },
-    "python/05-technical-use-cases/steering/library-book-renewal-agent": {
-      "title": "Book Renewal Agent: Control Strategies",
-      "docs": [
-        {
-          "label": "Steering providers",
-          "url": "https://strandsagents.com/docs/user-guide/concepts/plugins/steering/"
-        },
-        {
-          "label": "Evaluation SDK quickstart",
-          "url": "https://strandsagents.com/latest/documentation/docs/user-guide/evals-sdk/quickstart/"
-        }
-      ]
-    },
-    "python/06-evaluate/red-teaming": {
-      "title": "Red-Team a Refund Agent",
-      "docs": [
-        {
-          "label": "Red teaming",
-          "url": "https://strandsagents.com/docs/user-guide/evals-sdk/red-teaming/"
-        },
-        {
-          "label": "Red teaming quickstart",
-          "url": "https://strandsagents.com/docs/user-guide/evals-sdk/red-teaming/quickstart/"
-        }
-      ]
-    },
-    "python/07-ux-demos/dynamic-ui": {
-      "title": "Agent-Generated Workout Tracker UI",
-      "family": "dynamic-ui",
-      "docs": [
-        {
-          "label": "Custom tools",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/tools/custom-tools/"
-        },
-        {
-          "label": "Streaming",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/streaming/"
-        },
-        {
-          "label": "Session management",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/agents/session-management/"
-        }
-      ]
-    },
-    "python/07-ux-demos/human-in-the-loop-approval-agent": {
-      "title": "Human-in-the-Loop Order Approval",
-      "docs": [
-        {
-          "label": "Interrupts",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/interrupts/"
-        },
-        {
-          "label": "Multi-agent graphs",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/multi-agent/graph/"
-        }
-      ]
-    },
-    "typescript/01-learn/07-express-chatbot": {
-      "title": "Streaming Express Chatbot with MCP",
+    "typescript/01-learn/08-agent-application": {
+      "title": "Build an Agent Application Workshop (TypeScript)",
+      "family": "agent-application",
       "docs": [
         {
           "label": "TypeScript Agent API",
@@ -167,34 +870,13 @@
         }
       ]
     },
-    "typescript/02-deploy/02-nextjs-vercel-adapter": {
-      "title": "Next.js Chat App with Vercel AI SDK",
+    "rust/01-learn/01-agent-application": {
+      "title": "Build an Agent Application Workshop (Rust)",
+      "family": "agent-application",
       "docs": [
         {
           "label": "Strands Agents documentation",
           "url": "https://strandsagents.com/"
-        },
-        {
-          "label": "VercelModel adapter",
-          "url": "https://github.com/strands-agents/harness-sdk/blob/main/strands-ts/src/models/vercel.ts"
-        }
-      ]
-    },
-    "typescript/03-ux-demos/dynamic-ui": {
-      "title": "Agent-Generated Workout Tracker UI",
-      "family": "dynamic-ui",
-      "docs": [
-        {
-          "label": "Custom tools",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/tools/custom-tools/"
-        },
-        {
-          "label": "Streaming",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/streaming/"
-        },
-        {
-          "label": "Session management",
-          "url": "https://strandsagents.com/docs/user-guide/sdk/agents/session-management/"
         }
       ]
     }

@@ -9,11 +9,18 @@ import { fileURLToPath } from 'node:url'
 const GENERATOR = fileURLToPath(new URL('./generate-samples-manifest.mjs', import.meta.url))
 const SAMPLE_ID = 'python/01-learn/01-example'
 const DOCS = [{ label: 'Documentation', url: 'https://example.com/docs' }]
+const LESSON_NARRATIVE = {
+  story: 'Riley needs a trustworthy answer before the support journey can continue.',
+  concepts: ['System prompts', 'Deterministic boundaries'],
+  walkthrough: 'Configure the agent, run one support turn, and inspect the result.',
+  tryIt: 'Run the lesson with ORD-123 and observe the stable support fields.',
+  challenge: 'Change the customer prompt while preserving the same support boundary.',
+}
 
-async function writeCatalog(root, { samples = {}, collections = [] }) {
+async function writeCatalog(root, { samples = {}, collections = [], families = {} }) {
   await writeFile(
     path.join(root, 'samples-catalog.json'),
-    `${JSON.stringify({ version: 1, collections, samples }, null, 2)}\n`
+    `${JSON.stringify({ version: 1, collections, families, samples }, null, 2)}\n`
   )
 }
 
@@ -23,9 +30,27 @@ async function addSample(root, sampleId, title = 'Variant') {
   await writeFile(path.join(sampleDir, 'README.md'), `# ${title}\n\nA complete sample.\n`)
 }
 
+async function addSource(root, sampleId, sourcePath) {
+  const sourceFile = path.join(root, sampleId, sourcePath)
+  await mkdir(path.dirname(sourceFile), { recursive: true })
+  await writeFile(sourceFile, '// workshop source\n')
+}
+
+async function writeWorkshopCatalog(root, family) {
+  await writeCatalog(root, {
+    families: { 'agent-application': family },
+    samples: {
+      [SAMPLE_ID]: {
+        family: 'agent-application',
+        docs: DOCS,
+      },
+    },
+  })
+}
+
 async function createFixture(
   t,
-  { description, notebooks = [], readme = true, metadata, collections = [] }
+  { description, notebooks = [], readme = true, metadata, collections = [], families = {} }
 ) {
   const root = await mkdtemp(path.join(tmpdir(), 'samples-manifest-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -48,6 +73,7 @@ async function createFixture(
   await writeCatalog(root, {
     samples: metadata ? { [SAMPLE_ID]: metadata } : {},
     collections,
+    families,
   })
 
   return root
@@ -71,6 +97,7 @@ test('preserves inline code while cleaning Markdown and HTML', async (t) => {
 
   const manifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
   assert.equal(manifest.catalog, 'curated')
+  assert.deepEqual(manifest.families, {})
   assert.equal(
     manifest.samples[0].description,
     'Use foo_bar in <workspace>; calculate a*b; read docs; keep bold, emphasis, and HTML.'
@@ -170,6 +197,701 @@ test('merges ordered collections and website metadata', async (t) => {
       docs: [{ label: 'Tools', url: 'https://example.com/docs/tools' }],
     }
   )
+})
+
+test('publishes an ordered cross-language workshop family outside collections', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete Python workshop',
+  })
+  const typescriptId = 'typescript/01-learn/01-example'
+  await addSample(root, typescriptId, 'TypeScript Workshop')
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  await addSource(root, SAMPLE_ID, '02_add_a_tool.py')
+  await addSource(root, typescriptId, 'src/01_first_agent.ts')
+  await addSource(root, typescriptId, 'src/02_add_a_tool.ts')
+  await writeCatalog(root, {
+    families: {
+      'agent-application': {
+        kind: 'workshop',
+        title: 'Build an Agent Application',
+        description: 'Build the same agent in multiple languages.',
+        level: 'beginner',
+        durationMinutes: 60,
+        sections: [
+          {
+            id: 'agent-fundamentals',
+            title: 'Agent fundamentals',
+            description: 'Ground the support agent in tools, schemas, and tests.',
+            outcome: 'A tested support agent with deterministic business logic.',
+            level: 'beginner',
+            durationMinutes: 30,
+            status: 'available',
+            topics: ['Tools', 'Testing'],
+          },
+          {
+            id: 'build-the-application',
+            title: 'Build the application',
+            description: 'Turn the agent into an interactive application.',
+            outcome: 'A browser application backed by the support agent.',
+            level: 'beginner',
+            durationMinutes: 30,
+            status: 'available',
+          },
+          {
+            id: 'deploy-and-operate',
+            title: 'Deploy and operate',
+            description: 'Prepare the application for a managed runtime.',
+            outcome: 'A production deployment with operational controls.',
+            level: 'intermediate',
+            durationMinutes: 60,
+            status: 'planned',
+          },
+        ],
+        lessons: [
+          {
+            id: 'first-agent',
+            sectionId: 'agent-fundamentals',
+            title: 'Create your first agent',
+            description: 'Configure and invoke a minimal agent.',
+            ...LESSON_NARRATIVE,
+            checkpoint: 'The agent responds using its system prompt.',
+            sources: {
+              python: {
+                path: '01_first_agent.py',
+                run: 'python 01_first_agent.py',
+              },
+              typescript: {
+                path: 'src/01_first_agent.ts',
+                run: 'npm run lesson:1',
+              },
+            },
+          },
+          {
+            id: 'add-a-tool',
+            sectionId: 'build-the-application',
+            title: 'Add a tool',
+            description: 'Give the agent a deterministic capability.',
+            ...LESSON_NARRATIVE,
+            checkpoint: 'The agent uses the deterministic tool.',
+            sources: {
+              python: {
+                path: '02_add_a_tool.py',
+                run: 'python 02_add_a_tool.py',
+              },
+              typescript: {
+                path: 'src/02_add_a_tool.ts',
+                run: 'npm run lesson:2',
+              },
+            },
+          },
+        ],
+        samples: {
+          python: SAMPLE_ID,
+          typescript: typescriptId,
+        },
+      },
+    },
+    samples: {
+      [SAMPLE_ID]: {
+        family: 'agent-application',
+        docs: DOCS,
+      },
+      [typescriptId]: {
+        family: 'agent-application',
+        docs: DOCS,
+      },
+    },
+  })
+
+  const result = runGenerator(root)
+  assert.equal(result.status, 0, result.stderr)
+
+  const manifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
+  assert.deepEqual(manifest.collections, [])
+  assert.deepEqual(manifest.families, {
+    'agent-application': {
+      kind: 'workshop',
+      title: 'Build an Agent Application',
+      description: 'Build the same agent in multiple languages.',
+      level: 'beginner',
+      durationMinutes: 60,
+      sections: [
+        {
+          id: 'agent-fundamentals',
+          title: 'Agent fundamentals',
+          description: 'Ground the support agent in tools, schemas, and tests.',
+          outcome: 'A tested support agent with deterministic business logic.',
+          level: 'beginner',
+          durationMinutes: 30,
+          status: 'available',
+          topics: ['Tools', 'Testing'],
+        },
+        {
+          id: 'build-the-application',
+          title: 'Build the application',
+          description: 'Turn the agent into an interactive application.',
+          outcome: 'A browser application backed by the support agent.',
+          level: 'beginner',
+          durationMinutes: 30,
+          status: 'available',
+        },
+        {
+          id: 'deploy-and-operate',
+          title: 'Deploy and operate',
+          description: 'Prepare the application for a managed runtime.',
+          outcome: 'A production deployment with operational controls.',
+          level: 'intermediate',
+          durationMinutes: 60,
+          status: 'planned',
+        },
+      ],
+      lessons: [
+        {
+          id: 'first-agent',
+          sectionId: 'agent-fundamentals',
+          section: 'Agent fundamentals',
+          title: 'Create your first agent',
+          description: 'Configure and invoke a minimal agent.',
+          ...LESSON_NARRATIVE,
+          checkpoint: 'The agent responds using its system prompt.',
+          sources: {
+            python: {
+              path: '01_first_agent.py',
+              run: 'python 01_first_agent.py',
+            },
+            typescript: {
+              path: 'src/01_first_agent.ts',
+              run: 'npm run lesson:1',
+            },
+          },
+        },
+        {
+          id: 'add-a-tool',
+          sectionId: 'build-the-application',
+          section: 'Build the application',
+          title: 'Add a tool',
+          description: 'Give the agent a deterministic capability.',
+          ...LESSON_NARRATIVE,
+          checkpoint: 'The agent uses the deterministic tool.',
+          sources: {
+            python: {
+              path: '02_add_a_tool.py',
+              run: 'python 02_add_a_tool.py',
+            },
+            typescript: {
+              path: 'src/02_add_a_tool.ts',
+              run: 'npm run lesson:2',
+            },
+          },
+        },
+      ],
+      samples: {
+        python: SAMPLE_ID,
+        typescript: typescriptId,
+      },
+    },
+  })
+  assert.deepEqual(
+    manifest.samples
+      .filter((sample) => sample.family === 'agent-application')
+      .map((sample) => [sample.language, sample.id]),
+    [
+      ['python', SAMPLE_ID],
+      ['typescript', typescriptId],
+    ]
+  )
+})
+
+test('validates workshop family language mappings and sample metadata', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent.',
+    level: 'beginner',
+    durationMinutes: 60,
+    lessons: [
+      {
+        id: 'first-agent',
+        title: 'Create your first agent',
+        description: 'Configure and invoke a minimal agent.',
+        ...LESSON_NARRATIVE,
+        checkpoint: 'The agent responds using its system prompt.',
+        sources: {
+          typescript: {
+            path: 'src/01_first_agent.ts',
+            run: 'npm run lesson:1',
+          },
+        },
+      },
+    ],
+    samples: { typescript: SAMPLE_ID },
+  }
+
+  await writeCatalog(root, {
+    families: { 'agent-application': family },
+    samples: {
+      [SAMPLE_ID]: {
+        family: 'agent-application',
+        docs: DOCS,
+      },
+    },
+  })
+  let result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /references a python sample/)
+
+  family.samples = { python: SAMPLE_ID }
+  family.lessons[0].sources = {
+    python: {
+      path: '01_first_agent.py',
+      run: 'python 01_first_agent.py',
+    },
+  }
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  await writeCatalog(root, {
+    families: { 'agent-application': family },
+    samples: {
+      [SAMPLE_ID]: {
+        family: 'different-family',
+        docs: DOCS,
+      },
+    },
+  })
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /must declare family agent-application/)
+})
+
+test('rejects unsupported family kinds', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+
+  await writeCatalog(root, {
+    families: {
+      'agent-application': {
+        kind: 'tutorial',
+        title: 'Build an Agent Application',
+        description: 'Build an agent.',
+        level: 'beginner',
+        durationMinutes: 60,
+        lessons: [
+          {
+            id: 'first-agent',
+            title: 'Create your first agent',
+            description: 'Configure and invoke a minimal agent.',
+            ...LESSON_NARRATIVE,
+            checkpoint: 'The agent responds using its system prompt.',
+            sources: {
+              python: {
+                path: '01_first_agent.py',
+                run: 'python 01_first_agent.py',
+              },
+            },
+          },
+        ],
+        samples: { python: SAMPLE_ID },
+      },
+    },
+    samples: {
+      [SAMPLE_ID]: {
+        family: 'agent-application',
+        docs: DOCS,
+      },
+    },
+  })
+
+  const result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /kind must be "workshop"/)
+})
+
+test('requires lesson checkpoints and sources for every mapped language', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  const lesson = {
+    id: 'first-agent',
+    title: 'Create your first agent',
+    description: 'Configure and invoke a minimal agent.',
+    ...LESSON_NARRATIVE,
+    checkpoint: ' ',
+    sources: {
+      python: {
+        path: '01_first_agent.py',
+        run: 'python 01_first_agent.py',
+      },
+    },
+  }
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent.',
+    level: 'beginner',
+    durationMinutes: 60,
+    lessons: [lesson],
+    samples: { python: SAMPLE_ID },
+  }
+
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.checkpoint must be a non-empty string/)
+
+  lesson.checkpoint = 'The agent responds using its system prompt.'
+  lesson.sources = {}
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.sources is missing mapped language: python/)
+
+  lesson.sources = {
+    python: {
+      path: '01_first_agent.py',
+      run: 'python 01_first_agent.py',
+    },
+    typescript: {
+      path: 'src/01_first_agent.ts',
+      run: 'npm run lesson:1',
+    },
+  }
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.sources has unsupported field: typescript/)
+})
+
+test('validates optional lesson section metadata', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent and turn it into an application.',
+    level: 'beginner',
+    durationMinutes: 120,
+    lessons: [
+      {
+        id: 'first-agent',
+        section: ' ',
+        title: 'Create your first agent',
+        description: 'Configure and invoke a minimal agent.',
+        ...LESSON_NARRATIVE,
+        checkpoint: 'The agent responds using its system prompt.',
+        sources: {
+          python: {
+            path: '01_first_agent.py',
+            run: 'python 01_first_agent.py',
+          },
+        },
+      },
+    ],
+    samples: { python: SAMPLE_ID },
+  }
+
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.section must be a non-empty string/)
+
+  family.lessons[0].section = 'Agent fundamentals'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.equal(result.status, 0, result.stderr)
+
+  const manifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
+  assert.equal(manifest.families['agent-application'].lessons[0].section, 'Agent fundamentals')
+})
+
+test('publishes durable workshop sections and resolves section ids', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  const lesson = {
+    id: 'first-agent',
+    sectionId: 'agent-fundamentals',
+    title: 'Create your first agent',
+    description: 'Configure and invoke a minimal agent.',
+    ...LESSON_NARRATIVE,
+    checkpoint: 'The agent responds using its system prompt.',
+    sources: {
+      python: {
+        path: '01_first_agent.py',
+        run: 'python 01_first_agent.py',
+      },
+    },
+  }
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent and turn it into an application.',
+    level: 'beginner',
+    durationMinutes: 120,
+    sections: [
+      {
+        id: 'agent-fundamentals',
+        title: 'Agent fundamentals',
+        description: 'Ground the agent in trusted data and tests.',
+        outcome: 'A tested support agent.',
+        level: 'beginner',
+        durationMinutes: 45,
+        status: 'available',
+        topics: ['Tools', 'Testing'],
+      },
+      {
+        id: 'deploy-and-operate',
+        title: 'Deploy and operate',
+        description: 'Prepare the application for a managed runtime.',
+        outcome: 'A production deployment with operational controls.',
+        level: 'intermediate',
+        durationMinutes: 90,
+        status: 'planned',
+      },
+    ],
+    lessons: [lesson],
+    samples: { python: SAMPLE_ID },
+  }
+
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.equal(result.status, 0, result.stderr)
+
+  const manifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
+  const workshop = manifest.families['agent-application']
+  assert.equal(workshop.sections[0].status, 'available')
+  assert.deepEqual(workshop.sections[0].topics, ['Tools', 'Testing'])
+  assert.equal(workshop.sections[1].status, 'planned')
+  assert.equal(workshop.lessons[0].sectionId, 'agent-fundamentals')
+  assert.equal(workshop.lessons[0].section, 'Agent fundamentals')
+
+  delete lesson.sectionId
+  lesson.section = 'Agent fundamentals'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.equal(result.status, 0, result.stderr)
+  const legacyManifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
+  assert.equal(legacyManifest.families['agent-application'].lessons[0].sectionId, 'agent-fundamentals')
+
+  delete lesson.section
+  lesson.sectionId = 'missing-section'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.sectionId references unknown section: missing-section/)
+
+  lesson.sectionId = 'deploy-and-operate'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.sectionId must reference an available section/)
+
+  lesson.sectionId = 'agent-fundamentals'
+  family.sections[1].status = 'soon'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.status must be available or planned/)
+})
+
+test('requires available workshop sections to be complete and ordered', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  await addSource(root, SAMPLE_ID, '02_add_a_tool.py')
+  await addSource(root, SAMPLE_ID, '03_structured_output.py')
+
+  const lesson = (id, sourcePath, section) => ({
+    id,
+    ...section,
+    title: id,
+    description: `Complete the ${id} lesson.`,
+    ...LESSON_NARRATIVE,
+    checkpoint: `The ${id} checkpoint passes.`,
+    sources: {
+      python: {
+        path: sourcePath,
+        run: `python ${sourcePath}`,
+      },
+    },
+  })
+  const firstLesson = lesson('first-agent', '01_first_agent.py', {
+    section: 'Agent fundamentals',
+  })
+  const secondLesson = lesson('add-a-tool', '02_add_a_tool.py', {
+    sectionId: 'build-the-application',
+  })
+  const thirdLesson = lesson('structured-output', '03_structured_output.py', {
+    sectionId: 'build-the-application',
+  })
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent and turn it into an application.',
+    level: 'beginner',
+    durationMinutes: 120,
+    sections: [
+      {
+        id: 'agent-fundamentals',
+        title: 'Agent fundamentals',
+        description: 'Ground the agent in trusted data and tests.',
+        outcome: 'A tested support agent.',
+        level: 'beginner',
+        durationMinutes: 45,
+        status: 'available',
+      },
+      {
+        id: 'build-the-application',
+        title: 'Build the application',
+        description: 'Turn the agent into an interactive application.',
+        outcome: 'A local support application.',
+        level: 'beginner',
+        durationMinutes: 75,
+        status: 'available',
+      },
+      {
+        id: 'deploy-and-operate',
+        title: 'Deploy and operate',
+        description: 'Prepare the application for deployment.',
+        outcome: 'A portable deployment workflow.',
+        level: 'intermediate',
+        durationMinutes: 90,
+        status: 'planned',
+      },
+    ],
+    lessons: [firstLesson, secondLesson, thirdLesson],
+    samples: { python: SAMPLE_ID },
+  }
+
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.equal(result.status, 0, result.stderr)
+  const manifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
+  assert.equal(manifest.families['agent-application'].lessons[0].sectionId, 'agent-fundamentals')
+
+  family.lessons = [secondLesson, firstLesson, thirdLesson]
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /sectionId returns to an earlier section: agent-fundamentals/)
+  assert.match(result.stderr, /lessons must follow declared section order/)
+
+  family.lessons = [firstLesson]
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /available section has no lessons: build-the-application/)
+})
+
+test('requires complete lesson narrative metadata', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  const lesson = {
+    id: 'first-agent',
+    title: 'Create your first agent',
+    description: 'Configure and invoke a minimal agent.',
+    ...LESSON_NARRATIVE,
+    checkpoint: 'The agent responds using its system prompt.',
+    sources: {
+      python: {
+        path: '01_first_agent.py',
+        run: 'python 01_first_agent.py',
+      },
+    },
+  }
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent.',
+    level: 'beginner',
+    durationMinutes: 60,
+    lessons: [lesson],
+    samples: { python: SAMPLE_ID },
+  }
+
+  lesson.story = ' '
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.story must be a non-empty string/)
+
+  lesson.story = LESSON_NARRATIVE.story
+  lesson.concepts = []
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.concepts must be a non-empty array/)
+
+  lesson.concepts = LESSON_NARRATIVE.concepts
+  lesson.walkthrough = ''
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.walkthrough must be a non-empty string/)
+})
+
+test('validates strict, safe, existing lesson source metadata', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  const source = {
+    path: '01_first_agent.py',
+    run: 'python 01_first_agent.py',
+    note: 'Not part of the source contract',
+  }
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent.',
+    level: 'beginner',
+    durationMinutes: 60,
+    lessons: [
+      {
+        id: 'first-agent',
+        title: 'Create your first agent',
+        description: 'Configure and invoke a minimal agent.',
+        ...LESSON_NARRATIVE,
+        checkpoint: 'The agent responds using its system prompt.',
+        sources: { python: source },
+      },
+    ],
+    samples: { python: SAMPLE_ID },
+  }
+
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.sources\.python has unsupported field: note/)
+
+  delete source.note
+  source.path = '../outside.py'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.path must be a safe relative path using forward slashes/)
+
+  source.path = 'missing.py'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.path does not reference a file/)
+
+  source.path = '01_first_agent.py'
+  source.run = ' '
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /\.run must be a non-empty string/)
 })
 
 test('treats samples omitted from collections as unpublished', async (t) => {

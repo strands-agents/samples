@@ -1,0 +1,7 @@
+node_modules
+dist
+.workshop-sessions
+.workshop-memory
+.git
+tests
+*.log

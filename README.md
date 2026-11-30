@@ -31,7 +31,7 @@
     ◆ <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-mcp">MCP Server</a>
     <br>
     Harness (<a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-ts">TypeScript</a>)
-    ◆ SDK (<a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-ts">TypeScript</a>)
+    ◆ SDK (<a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-ts">TypeScript</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/9c5d95105a8660e78b166ca40a7ba99f8d67d0f9/strands-rs">Rust preview</a>)
     ◆ <a href="https://github.com/strands-agents/box">Box</a>
     ◆ <a href="https://github.com/strands-agents/shell">Shell</a>
     ◆ <a href="https://github.com/strands-agents/evals">Evals</a>
@@ -160,6 +160,21 @@ main();
 </tr>
 </table>
 
+## Build an Agent Application Workshop
+
+Build the same support-triage application in Python, TypeScript, or Rust. The
+beginner workshop starts by teaching the agent loop in Learn, then connects the
+tested agent to typed UI, a local chat server, browser actions, and persistent
+conversations in Integrate. Deploy packages and verifies the service, Operate
+adds observability and safety controls, and Extend covers MCP tools, memory,
+context management, model routing, and optimization.
+
+The complete path contains 25 lessons across all five tracks.
+
+- [Start in Python](./python/01-learn/21-agent-application/)
+- [Start in TypeScript](./typescript/01-learn/08-agent-application/)
+- [Start in Rust](./rust/01-learn/01-agent-application/)
+
 ### Model Provider Setup
 
 Follow the instructions [here](https://strandsagents.com/docs/user-guide/sdk/model-providers/) to configure your model provider and model access.
@@ -181,6 +196,10 @@ Follow the instructions [here](https://strandsagents.com/docs/user-guide/sdk/mod
 
 - **[01-learn](./typescript/01-learn/)** - SDK tutorials for the TypeScript SDK
 - **[02-deploy](./typescript/02-deploy/)** - Deployment patterns for AgentCore
+
+### Rust Samples
+
+- **[01-learn](./rust/01-learn/)** - Rust SDK tutorials and the cross-language Build an Agent Application workshop
 
 ## Contributing ❤️
 
