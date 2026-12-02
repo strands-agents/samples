@@ -102,7 +102,8 @@
       "samples": [
         "python/05-technical-use-cases/fastapi-strands-production-starter",
         "python/05-technical-use-cases/steering/library-book-renewal-agent",
-        "python/06-evaluate/red-teaming"
+        "python/06-evaluate/red-teaming",
+        "python/05-technical-use-cases/capability-gated-tool-calls"
       ]
     },
     {
@@ -934,6 +935,24 @@
       "path": "python/04-industry-use-cases/software-engineering/sre-incident-response-agent",
       "url": "https://github.com/strands-agents/samples/tree/main/python/04-industry-use-cases/software-engineering/sre-incident-response-agent",
       "slug": "python/software-engineering/sre-incident-response-agent"
+    },
+    {
+      "id": "python/05-technical-use-cases/capability-gated-tool-calls",
+      "language": "python",
+      "category": "technical-use-cases",
+      "categoryLabel": "Technical Use Cases",
+      "title": "Capability-gated tool calls",
+      "description": "A Strands agent whose tool calls are authorised outside the model: a capability the caller does not hold is cancelled before the tool runs, and the reason lands in the transcript instead of in a log nobody reads.",
+      "tags": [],
+      "path": "python/05-technical-use-cases/capability-gated-tool-calls",
+      "url": "https://github.com/strands-agents/samples/tree/main/python/05-technical-use-cases/capability-gated-tool-calls",
+      "slug": "python/capability-gated-tool-calls",
+      "docs": [
+        {
+          "label": "Strands Agents documentation",
+          "url": "https://strandsagents.com/"
+        }
+      ]
     },
     {
       "id": "python/05-technical-use-cases/fastapi-strands-production-starter",
