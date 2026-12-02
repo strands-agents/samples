@@ -942,7 +942,7 @@
       "category": "technical-use-cases",
       "categoryLabel": "Technical Use Cases",
       "title": "Capability-gated tool calls",
-      "description": "A Strands agent whose tool calls are authorised outside the model: a capability the caller does not hold is cancelled before the tool runs, and every decision is signed so a third party can verify it later with only a public key.",
+      "description": "A Strands agent whose tool calls are authorised outside the model: a capability the caller does not hold is cancelled before the tool runs, and the reason lands in the transcript instead of in a log nobody reads.",
       "tags": [],
       "path": "python/05-technical-use-cases/capability-gated-tool-calls",
       "url": "https://github.com/strands-agents/samples/tree/main/python/05-technical-use-cases/capability-gated-tool-calls",

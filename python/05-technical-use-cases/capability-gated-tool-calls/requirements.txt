@@ -1,2 +1,4 @@
 strands-agents
-ube-foundation>=0.4.3
+
+# Optional, only for signed_decisions.py
+# ube-foundation
