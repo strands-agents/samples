@@ -34,7 +34,8 @@
       "samples": [
         "python/05-technical-use-cases/fastapi-strands-production-starter",
         "python/05-technical-use-cases/steering/library-book-renewal-agent",
-        "python/06-evaluate/red-teaming"
+        "python/06-evaluate/red-teaming",
+        "python/05-technical-use-cases/capability-gated-tool-calls"
       ]
     },
     {
@@ -195,6 +196,15 @@
         {
           "label": "Session management",
           "url": "https://strandsagents.com/docs/user-guide/sdk/agents/session-management/"
+        }
+      ]
+    },
+    "python/05-technical-use-cases/capability-gated-tool-calls": {
+      "title": "Capability-gated tool calls",
+      "docs": [
+        {
+          "label": "Strands Agents documentation",
+          "url": "https://strandsagents.com/"
         }
       ]
     }
