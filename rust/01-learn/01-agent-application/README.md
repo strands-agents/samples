@@ -147,13 +147,13 @@ The Rust workshop does not require any of these optional projects.
 Riley's request moves from an ungrounded conversation to a tested support
 contract.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 1 | Create your first agent | `cargo run --features bedrock --example first_agent` | Inspect a response shaped by the configured support role. |
-| 2 | Add a tool | `cargo run --features bedrock --example add_a_tool` | A typical run includes the typed order tool for `ORD-123`. |
-| 3 | Return structured output | `cargo run --features bedrock --example structured_output` | The result deserializes as a typed `TriageSummary`. |
-| 4 | Stream responses | `cargo run --features bedrock --example stream_responses` | Observe text events as the turn progresses. |
-| 5 | Test deterministic behavior | `cargo run --example test_your_agent` | The mock tool loop and support contract pass offline. |
+| # | Lesson | Run |
+|---|---|---|
+| 1 | Create your first agent | `cargo run --features bedrock --example first_agent` |
+| 2 | Add a tool | `cargo run --features bedrock --example add_a_tool` |
+| 3 | Return structured output | `cargo run --features bedrock --example structured_output` |
+| 4 | Stream responses | `cargo run --features bedrock --example stream_responses` |
+| 5 | Test deterministic behavior | `cargo run --example test_your_agent` |
 
 Run the complete Rust test suite with:
 
@@ -165,13 +165,13 @@ cargo test --all-targets --features bedrock,anthropic,openai,mcp
 
 The tested contract becomes an interface Riley can use from beginning to end.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 6 | Define a UI contract | `cargo run --example define_ui_contract` | The component enum produces the expected JSON Schema. |
-| 7 | Render agent-generated UI | `cargo run --features bedrock --example render_agent_ui` | A typical run contains short text and validated UI for `ORD-123`. |
-| 8 | Serve an interactive app | `cargo run --features bedrock --example serve_chat_api` | In a typical browser turn, the client renders the returned support status. |
-| 9 | Handle UI actions | `cargo run --example handle_ui_actions` | A support action round-trips and malformed payloads fail locally. |
-| 10 | Persist conversations | `cargo run --features bedrock --example persist_conversations` | The same chat ID loads its prior history after a restart. |
+| # | Lesson | Run |
+|---|---|---|
+| 6 | Define a typed UI contract | `cargo run --example define_ui_contract` |
+| 7 | Render agent-generated UI | `cargo run --features bedrock --example render_agent_ui` |
+| 8 | Serve a chat application | `cargo run --features bedrock --example serve_chat_api` |
+| 9 | Handle forms and button actions | `cargo run --example handle_ui_actions` |
+| 10 | Persist conversations across restarts | `cargo run --features bedrock --example persist_conversations` |
 
 For lessons 8 and 10, open `http://127.0.0.1:8000`. Set `PORT` to use another
 port. Set `HOST=0.0.0.0` only when the surrounding deployment provides the
@@ -182,13 +182,13 @@ network and authentication controls appropriate for your environment.
 Riley's working local application becomes a release candidate. These lessons
 make its runtime contract explicit before traffic reaches it.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 11 | Package for deployment | `docker build -t strands-support-rust .` | The image contains the release server, static UI, CA certificates, and a container health check. |
-| 12 | Configure the runtime | `cargo run --example configure_runtime` | The process prints its host, port, model ID, and session path without logging credentials. |
-| 13 | Add health and readiness checks | `cargo run --example health_and_readiness` | Inspect `/health`, `/ready`, and the AgentCore-compatible `/ping` contract. |
-| 14 | Smoke test the service | `cargo run --example smoke_test` | Bounded requests check both HTTP contracts and one model-backed response without asserting model wording. |
-| 15 | Release safely | `cargo run --example release_safety` | The candidate advances only when every deterministic gate passes and a rollback target exists. |
+| # | Lesson | Run |
+|---|---|---|
+| 11 | Package the application with Docker | `docker build -t strands-support-rust .` |
+| 12 | Configure the runtime | `cargo run --example configure_runtime` |
+| 13 | Add health and readiness checks | `cargo run --example health_and_readiness` |
+| 14 | Run a deployment smoke test | `cargo run --example smoke_test` |
+| 15 | Define rollback and cleanup | `cargo run --example release_safety` |
 
 Start lesson 8 or 10 in another terminal before lesson 14. The smoke test sends
 one model-backed chat request, so the server needs working provider credentials
@@ -276,13 +276,13 @@ wire that hook, retry strategy, approval flow, or authorization policy into
 the shared factory and authenticated request boundary. Every lesson uses a
 scripted model so you can inspect the behavior without a provider request.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 16 | Observe the lifecycle | `cargo run --example observe_lifecycle` | The SDK hook recorder lists model, tool, message, and invocation events in order. |
-| 17 | Emit metrics | `cargo run --example emit_metrics` | The recorded usage comes from `AgentResult::metrics()`. |
-| 18 | Handle failures | `cargo run --example handle_failures` | The bounded SDK retry strategy succeeds on its second scripted attempt. |
-| 19 | Require approval | `cargo run --example require_approval` | The agent returns an interrupt and denies the pending tool by default. |
-| 20 | Authorize tools | `cargo run --example authorize_tools` | A viewer can read an order but cannot create a support case. |
+| # | Lesson | Run |
+|---|---|---|
+| 16 | Observe the agent lifecycle | `cargo run --example observe_lifecycle` |
+| 17 | Emit operational metrics | `cargo run --example emit_metrics` |
+| 18 | Handle retries and failures | `cargo run --example handle_failures` |
+| 19 | Require human approval | `cargo run --example require_approval` |
+| 20 | Enforce authorization boundaries | `cargo run --example authorize_tools` |
 
 The examples print local measurements for teaching. Production systems should
 export structured logs, metrics, and traces through their standard telemetry
@@ -300,13 +300,13 @@ The final track adds capabilities without weakening the boundaries established
 earlier. Each feature is optional, so you can adopt it when the application has
 a concrete need.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 21 | Connect MCP tools | `cargo run --features mcp --example connect_mcp` | `McpClient` discovers an allowlisted tool and the agent calls it as `support_shipping_policy`. |
-| 22 | Add long-term memory | `cargo run --example long_term_memory` | `FileMemoryStore` writes and searches a markdown memory entry. |
-| 23 | Manage context | `cargo run --features live-model --example manage_context` | Harness or direct SDK assembly applies `ContextManagerStrategy::Auto` to a deterministic model and leaves a retrievable preview. |
-| 24 | Route models | `cargo run --example route_models` | `ModelRouter` observes one primary failure and completes on the backup. |
-| 25 | Balance cost, latency, and quality | `cargo run --example optimize_tradeoffs` | Only profiles meeting every deterministic benchmark criterion remain eligible. |
+| # | Lesson | Run |
+|---|---|---|
+| 21 | Connect MCP tools | `cargo run --features mcp --example connect_mcp` |
+| 22 | Add long-term memory | `cargo run --example long_term_memory` |
+| 23 | Manage long conversations | `cargo run --features live-model --example manage_context` |
+| 24 | Route requests across models | `cargo run --example route_models` |
+| 25 | Balance cost, latency, and quality | `cargo run --example optimize_tradeoffs` |
 
 Lesson 21 starts a small in-process MCP server over a duplex transport, applies
 an allowlist, and uses a scripted model so the full tool call stays offline.

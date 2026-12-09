@@ -50,7 +50,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Harness first, SDK available
+## Harness first, SDK always available
 
 Run any live lesson normally to use Harness:
 
@@ -73,7 +73,7 @@ Both paths return a normal `Agent`. Their responsibilities differ:
 | Context | Uses Harness automatic context management. | Passes the same current `auto` strategy explicitly. |
 | Prompt caching | Uses Harness caching where the provider supports it. | Leaves caching behavior to the explicit SDK model configuration. |
 | Application tools and policy | Supplied by this workshop. | Supplied by this workshop. |
-| Powerful built-in tools | Disabled until a lesson deliberately introduces them. | Not added. |
+| Harness built-in tools | Disabled until a lesson deliberately introduces them. | Not added. |
 | UI, HTTP, deployment, and tests | Shared application code. | Shared application code. |
 
 The workshop intentionally disables Harness shell, file, web, delegation,
@@ -147,13 +147,13 @@ The Python workshop does not require any of these optional projects.
 Riley's request moves from an ungrounded conversation to a tested support
 contract.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 1 | Create your first agent | `python 01_first_agent.py` | Inspect a response shaped by the configured support role. |
-| 2 | Add a tool | `python 02_add_a_tool.py` | A typical run includes `get_order_status` for `ORD-123`. |
-| 3 | Return structured output | `python 03_structured_output.py` | The result validates as a typed `SupportTriage` object. |
-| 4 | Stream responses | `python 04_stream_responses.py` | Observe text events as the turn progresses. |
-| 5 | Test deterministic behavior | `python 05_test_your_agent.py` | The support contract passes offline. |
+| # | Lesson | Run |
+|---|---|---|
+| 1 | Create your first agent | `python 01_first_agent.py` |
+| 2 | Add a tool | `python 02_add_a_tool.py` |
+| 3 | Return structured output | `python 03_structured_output.py` |
+| 4 | Stream responses | `python 04_stream_responses.py` |
+| 5 | Test deterministic behavior | `python 05_test_your_agent.py` |
 
 The order lookup and case-creation rules live in `workshop_support.py`. They are
 ordinary Python so the application can test business behavior without a model
@@ -163,13 +163,13 @@ call.
 
 The tested contract becomes an interface Riley can use from beginning to end.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 6 | Define a UI contract | `python 06_define_ui_contract.py` | The catalog emits a schema for text, status, forms, and buttons. |
-| 7 | Render agent UI | `python 07_render_agent_ui.py` | A typical run contains short text and validated UI for `ORD-123`. |
-| 8 | Serve an interactive app | `python server.py` | A typical browser turn renders the returned support status. |
-| 9 | Handle UI actions | `python 09_handle_ui_actions.py` | A support action round-trips, and malformed payloads fail locally. |
-| 10 | Persist conversations | `python 10_persist_conversations.py` | The same chat ID loads its prior history after a restart. |
+| # | Lesson | Run |
+|---|---|---|
+| 6 | Define a typed UI contract | `python 06_define_ui_contract.py` |
+| 7 | Render agent-generated UI | `python 07_render_agent_ui.py` |
+| 8 | Serve a chat application | `python server.py` |
+| 9 | Handle forms and button actions | `python 09_handle_ui_actions.py` |
+| 10 | Persist conversations across restarts | `python 10_persist_conversations.py` |
 
 For lessons 8 and 10, open `http://127.0.0.1:8000` after starting the
 server. In lesson 10, stop and restart the process, then continue in the same
@@ -180,13 +180,13 @@ browser tab.
 Riley's support flow now works, but the team still needs a repeatable artifact
 and a safe way to decide whether a release can receive traffic.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 11 | Package for deployment | `docker build -t strands-support-python .` | The image builds with a non-root runtime user and a container health check. |
-| 12 | Configure the runtime | `python 12_configure_runtime.py` | The summary shows runtime values without printing the secret. |
-| 13 | Add health and readiness | `python 13_health_and_readiness.py` | Dependency loss and shutdown return `not_ready` while liveness remains available. |
-| 14 | Smoke-test the service | `python 14_smoke_test.py` | Health, readiness, and the chat response envelope pass. |
-| 15 | Define release safety | `python 15_release_safety.py` | Passing checks promote; a failed or empty set rolls back. |
+| # | Lesson | Run |
+|---|---|---|
+| 11 | Package the application with Docker | `docker build -t strands-support-python .` |
+| 12 | Configure the runtime | `python 12_configure_runtime.py` |
+| 13 | Add health and readiness checks | `python 13_health_and_readiness.py` |
+| 14 | Run a deployment smoke test | `python 14_smoke_test.py` |
+| 15 | Define rollback and cleanup | `python 15_release_safety.py` |
 
 To run the image locally with credentials from an AWS profile:
 
@@ -283,13 +283,13 @@ server; after each lesson, choose whether to wire that hook, retry strategy,
 approval flow, or authorization policy into the shared factory and request
 boundary.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 16 | Observe the lifecycle | `python 16_observe_lifecycle.py` | Typed Strands hooks report lifecycle events around the agent loop. |
-| 17 | Emit metrics | `python 17_emit_metrics.py` | The script prints the SDK metrics summary and labels the trace with workshop attributes. |
-| 18 | Handle failures | `python 18_handle_failures.py` | `ModelRetryStrategy` applies exponential backoff to retryable model throttling errors. |
-| 19 | Require approval | `python 19_require_approval.py` | A Strands `Confirm` intervention returns an interrupt and resumes with the answer. |
-| 20 | Authorize tools | `python 20_authorize_tools.py` | A `viewer` can read order status but cannot create a support case. |
+| # | Lesson | Run |
+|---|---|---|
+| 16 | Observe the agent lifecycle | `python 16_observe_lifecycle.py` |
+| 17 | Emit operational metrics | `python 17_emit_metrics.py` |
+| 18 | Handle retries and failures | `python 18_handle_failures.py` |
+| 19 | Require human approval | `python 19_require_approval.py` |
+| 20 | Enforce authorization boundaries | `python 20_authorize_tools.py` |
 
 Run lesson 19 non-interactively, then compare the denied and allowed roles in
 lesson 20:
@@ -305,13 +305,13 @@ SUPPORT_ROLE=support python 20_authorize_tools.py
 The support application now has operational controls. These lessons add
 capabilities that can be adopted independently as the product grows.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 21 | Connect MCP tools | `python 21_connect_mcp.py` | `MCPClient` starts the stdio server and exposes its tool to the agent. |
-| 22 | Add long-term memory | `python 22_long_term_memory.py` | `MemoryManager` stores and retrieves the preference from a local file store. |
-| 23 | Manage context | `python 23_manage_context.py` | `context_manager="auto"` offloads a deliberately oversized tool result and leaves a retrievable placeholder. |
-| 24 | Route models | `python 24_route_models.py` | `ModelRouter` starts with the first candidate and can switch after a model failure. |
-| 25 | Optimize tradeoffs | `python 25_optimize_tradeoffs.py` | Deterministic fixtures are gated on quality, latency, and estimated cost. |
+| # | Lesson | Run |
+|---|---|---|
+| 21 | Connect MCP tools | `python 21_connect_mcp.py` |
+| 22 | Add long-term memory | `python 22_long_term_memory.py` |
+| 23 | Manage long conversations | `python 23_manage_context.py` |
+| 24 | Route requests across models | `python 24_route_models.py` |
+| 25 | Balance cost, latency, and quality | `python 25_optimize_tradeoffs.py` |
 
 Lesson 21 starts a local MCP server, but its agent invocation uses the
 configured model. Lesson 22 writes durable memory under `.workshop-memory`

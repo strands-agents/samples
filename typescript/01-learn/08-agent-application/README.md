@@ -143,25 +143,25 @@ The TypeScript workshop does not require any of these optional projects.
 Riley's request moves from an ungrounded conversation to a tested support
 contract.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 1 | Create your first agent | `npm run lesson:1` | Inspect a response shaped by the configured support role. |
-| 2 | Add a tool | `npm run lesson:2` | A typical run includes `get_order_status` for `ORD-123`. |
-| 3 | Return structured output | `npm run lesson:3` | The result validates against the `supportTriageSchema` Zod schema. |
-| 4 | Stream responses | `npm run lesson:4` | Observe text events while the turn is in progress. |
-| 5 | Test deterministic behavior | `npm run lesson:5` | The support contract passes offline. |
+| # | Lesson | Run |
+|---|---|---|
+| 1 | Create your first agent | `npm run lesson:1` |
+| 2 | Add a tool | `npm run lesson:2` |
+| 3 | Return structured output | `npm run lesson:3` |
+| 4 | Stream responses | `npm run lesson:4` |
+| 5 | Test deterministic behavior | `npm run lesson:5` |
 
 ## Integrate
 
 The tested contract becomes an interface Riley can use from beginning to end.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 6 | Define a UI contract | `npm run lesson:6` | The catalog emits schemas for text, status, forms, and buttons. |
-| 7 | Render agent UI | `npm run lesson:7` | A typical result contains short text and valid UI for `ORD-123`. |
-| 8 | Serve an interactive app | `npm run lesson:8` | The client renders the returned support status. |
-| 9 | Handle UI actions | `npm run lesson:9` | A support action round-trips and malformed payloads fail locally. |
-| 10 | Persist conversations | `npm run lesson:10` | The same chat ID loads its prior history after a restart. |
+| # | Lesson | Run |
+|---|---|---|
+| 6 | Define a typed UI contract | `npm run lesson:6` |
+| 7 | Render agent-generated UI | `npm run lesson:7` |
+| 8 | Serve a chat application | `npm run lesson:8` |
+| 9 | Handle forms and button actions | `npm run lesson:9` |
+| 10 | Persist conversations across restarts | `npm run lesson:10` |
 
 For lessons 8 and 10, open `http://127.0.0.1:8000` after starting the
 server. In lesson 10, stop and restart the process, then continue in the same
@@ -173,13 +173,13 @@ The working application becomes an artifact with explicit runtime and release
 contracts. These lessons are provider-neutral, so the same container can be
 placed behind the deployment service your team selects later.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 11 | Package for deployment | `npm run lesson:11` | Run the printed `docker build` command and inspect the final image. |
-| 12 | Configure the runtime | `npm run lesson:12` | Runtime configuration validates and loads without exposing the bearer-token value. |
-| 13 | Add health and readiness | `npm run lesson:13` | Observe `starting`, `ready`, and `draining` transitions. |
-| 14 | Smoke test the service | `APP_URL=http://127.0.0.1:8000 npm run lesson:14` | Health and readiness succeed, then `{ text, ui }` validates without asserting model wording. |
-| 15 | Release safely | `IMAGE_TAG=support-app:sha-123 npm run lesson:15` | A passing check promotes; `SMOKE_CHECKS_PASSED=0` selects rollback. |
+| # | Lesson | Run |
+|---|---|---|
+| 11 | Package the application with Docker | `npm run lesson:11` |
+| 12 | Configure the runtime | `npm run lesson:12` |
+| 13 | Add health and readiness checks | `npm run lesson:13` |
+| 14 | Run a deployment smoke test | `APP_URL=http://127.0.0.1:8000 npm run lesson:14` |
+| 15 | Define rollback and cleanup | `IMAGE_TAG=support-app:sha-123 npm run lesson:15` |
 
 To exercise the production build without Docker:
 
@@ -263,13 +263,13 @@ not cumulatively modify the Express server; after each lesson, choose whether
 to wire that hook, retry strategy, approval flow, or authorization policy into
 `SupportChat` and the authenticated request boundary.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 16 | Observe the lifecycle | `npm run lesson:16` | Real Strands hooks report the invocation and `get_order_status` lifecycle. |
-| 17 | Emit metrics | `npm run lesson:17` | Review token, cycle, latency, tool, and trace data available for export. |
-| 18 | Handle failures | `npm run lesson:18` | The real SDK retry strategy succeeds or reports the exhausted retry budget. |
-| 19 | Require approval | `npm run lesson:19` | The real human approval intervention denies by default. |
-| 20 | Authorize tools | `npm run lesson:20` | A viewer can read order status but cannot create a case. |
+| # | Lesson | Run |
+|---|---|---|
+| 16 | Observe the agent lifecycle | `npm run lesson:16` |
+| 17 | Emit operational metrics | `npm run lesson:17` |
+| 18 | Handle retries and failures | `npm run lesson:18` |
+| 19 | Require human approval | `npm run lesson:19` |
+| 20 | Enforce authorization boundaries | `npm run lesson:20` |
 
 Lesson 19 reads its decision from the environment so the result is repeatable
 in a terminal or CI job:
@@ -293,13 +293,13 @@ cannot know which business roles should access your tools.
 Riley's support flow connects to capabilities that become useful as the
 application and conversation grow.
 
-| # | Lesson | Run | Checkpoint |
-|---|---|---|---|
-| 21 | Connect MCP tools | `npm run lesson:21` | The real `McpClient` invokes the tool through the agent, then a model turn can use it in a support answer. |
-| 22 | Add long-term memory | `npm run lesson:22` | The real `MemoryManager` and `FileMemoryStore` return Riley's saved preference. |
-| 23 | Manage context | `npm run lesson:23` | Inspect whether the current `auto` strategy replaced the large tool result with an offloaded reference. |
-| 24 | Route models | `npm run lesson:24` | The real `ModelRouter` allows at most one successful model switch. |
-| 25 | Optimize tradeoffs | `npm run lesson:25` | A deterministic benchmark fixture selects a profile, then live SDK metrics are reported separately. |
+| # | Lesson | Run |
+|---|---|---|
+| 21 | Connect MCP tools | `npm run lesson:21` |
+| 22 | Add long-term memory | `npm run lesson:22` |
+| 23 | Manage long conversations | `npm run lesson:23` |
+| 24 | Route requests across models | `npm run lesson:24` |
+| 25 | Balance cost, latency, and quality | `npm run lesson:25` |
 
 Lesson 21 uses a self-contained stdio server in
 `src/mcp-support-server.ts`. It first invokes the MCP tool through the agent's

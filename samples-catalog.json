@@ -11,7 +11,7 @@
       "defaultImplementation": "harness",
       "sections": [
         {
-          "id": "agent-fundamentals",
+          "id": "learn",
           "title": "Learn",
           "description": "Build and test Riley's support agent with trusted tools, structured output, streaming, and deterministic contracts.",
           "outcome": "A support-triage agent that can look up ORD-123, return validated results, stream responses, and pass deterministic checks.",
@@ -28,7 +28,7 @@
           ]
         },
         {
-          "id": "build-the-application",
+          "id": "integrate",
           "title": "Integrate",
           "description": "Place the tested agent behind typed UI, HTTP, browser-action, and session boundaries.",
           "outcome": "A local support application with typed components, a chat API, validated UI actions, and durable conversations.",
@@ -44,7 +44,7 @@
           ]
         },
         {
-          "id": "deploy-and-operate",
+          "id": "deploy",
           "title": "Deploy",
           "description": "Package the application and verify a portable runtime contract before adding a provider-specific deployment target.",
           "outcome": "A deployable application with runtime configuration, secret handling, health checks, smoke tests, and a documented cleanup path.",
@@ -61,7 +61,7 @@
           ]
         },
         {
-          "id": "production-readiness",
+          "id": "operate",
           "title": "Operate",
           "description": "Study focused patterns for observing, approving, and recovering the support workflow, then choose which ones to integrate into the service.",
           "outcome": "Tested operational patterns plus an explicit plan for wiring observability, failure handling, approval, and authorization into the deployed service.",
@@ -77,7 +77,7 @@
           ]
         },
         {
-          "id": "advanced-patterns",
+          "id": "extend",
           "title": "Extend",
           "description": "Add protocol integrations, longer-lived context, and model-selection strategies where the SDKs share matching capabilities.",
           "outcome": "A path for extending the support application with MCP tools, memory, long-conversation context management, model routing, and optimization.",
@@ -98,7 +98,7 @@
       "lessons": [
         {
           "id": "first-agent",
-          "sectionId": "agent-fundamentals",
+          "sectionId": "learn",
           "title": "Create your first agent",
           "description": "Configure a model, add a system prompt, and invoke a minimal agent.",
           "story": "Riley opens the support chat because order ORD-123 has not arrived. Before the application can inspect an order, it needs an assistant with a clear role, a safe boundary, and a useful first response.",
@@ -108,8 +108,8 @@
             "System prompts as behavioral boundaries",
             "One-turn invocation and result handling"
           ],
-          "walkthrough": "Create the smallest complete support agent through Strands Harness, which is the recommended default. A shared factory selects the provider from MODEL_PROVIDER, MODEL_ID, and MODEL_BASE_URL, disables unrelated built-in tools, and assembles the prompt. Set STRANDS_IMPLEMENTATION=sdk to construct the same agent directly with the Strands Harness SDK. In both paths, state that the agent must not invent order status and keep presentation under application control.",
-          "tryIt": "Run the Harness path, then repeat with STRANDS_IMPLEMENTATION=sdk and compare the assembly code rather than expecting identical model wording. Change Riley's message to ask for ORD-123 and confirm both paths avoid claiming a status before a trusted data source exists.",
+          "walkthrough": "Build the smallest complete support agent with Strands Harness. The shared factory selects a provider from MODEL_PROVIDER, MODEL_ID, and MODEL_BASE_URL and disables unrelated built-in tools. Set STRANDS_IMPLEMENTATION=sdk to assemble the same inputs directly with the Strands Harness SDK. Both paths forbid invented order status and keep presentation under application control.",
+          "tryIt": "Run both paths for ORD-123. Compare assembly code rather than model wording, and confirm neither claims a status before a trusted data source exists.",
           "challenge": "Switch to another configured provider without changing the prompt or support contract, then tighten the system prompt so the assistant asks for an order ID when one is missing.",
           "checkpoint": "Inspect a response shaped by the configured support role without a claimed order status.",
           "implementation": "assembly",
@@ -130,7 +130,7 @@
         },
         {
           "id": "add-a-tool",
-          "sectionId": "agent-fundamentals",
+          "sectionId": "learn",
           "title": "Add a tool",
           "description": "Give the agent a deterministic order-status capability.",
           "story": "The assistant can talk to Riley, but conversation alone cannot answer the question that matters: where is ORD-123? Connect the model to a trusted lookup so facts come from application code rather than model memory.",
@@ -161,7 +161,7 @@
         },
         {
           "id": "structured-output",
-          "sectionId": "agent-fundamentals",
+          "sectionId": "learn",
           "title": "Return structured output",
           "description": "Validate the support result against a typed schema.",
           "story": "Riley now receives a grounded answer, but the rest of the support application cannot reliably route or display free-form prose. Turn the result into a contract that application code can validate and consume.",
@@ -192,7 +192,7 @@
         },
         {
           "id": "stream-responses",
-          "sectionId": "agent-fundamentals",
+          "sectionId": "learn",
           "title": "Stream responses",
           "description": "Handle incremental model output as it arrives.",
           "story": "The support result is trustworthy and typed, but Riley still sees nothing until the entire turn finishes. Stream the response so the application can acknowledge progress while tools and model output arrive.",
@@ -223,7 +223,7 @@
         },
         {
           "id": "test-your-agent",
-          "sectionId": "agent-fundamentals",
+          "sectionId": "learn",
           "title": "Test deterministic behavior",
           "description": "Separate model-dependent behavior from deterministic support logic and run offline checks.",
           "story": "Riley's wording may vary from turn to turn, but order normalization, known status, and escalation rules must not. Draw a test boundary around the business behavior the support team is promising.",
@@ -254,7 +254,7 @@
         },
         {
           "id": "define-ui-contract",
-          "sectionId": "build-the-application",
+          "sectionId": "integrate",
           "title": "Define a typed UI contract",
           "description": "Describe the exact status cards, forms, buttons, and text the agent may render.",
           "story": "The tested agent can produce reliable data, but Riley should not have to parse a paragraph to find the delivery date or next action. Define the small visual vocabulary the support application is willing to render.",
@@ -285,7 +285,7 @@
         },
         {
           "id": "render-agent-ui",
-          "sectionId": "build-the-application",
+          "sectionId": "integrate",
           "title": "Render agent-generated UI",
           "description": "Add a validated render tool and return the components chosen for the current support turn.",
           "story": "The application now knows what it can render, but the agent still returns only text. Let it choose a status card and the next useful control while keeping every component inside the validated catalog.",
@@ -316,7 +316,7 @@
         },
         {
           "id": "serve-chat-api",
-          "sectionId": "build-the-application",
+          "sectionId": "integrate",
           "title": "Serve a chat application",
           "description": "Expose the agent through a small HTTP endpoint and render its components in the browser.",
           "story": "Riley's status card exists only in terminal JSON. Put a small HTTP boundary around the agent and connect the shared browser client so the support journey becomes an application someone can actually use.",
@@ -347,7 +347,7 @@
         },
         {
           "id": "handle-ui-actions",
-          "sectionId": "build-the-application",
+          "sectionId": "integrate",
           "title": "Handle forms and button actions",
           "description": "Turn browser interactions into validated messages the agent can safely act on.",
           "story": "Riley can see the order status, but the escalation button and form become untrusted input when they cross back into the server. Validate the action boundary before the agent or a support tool can act on it.",
@@ -378,7 +378,7 @@
         },
         {
           "id": "persist-conversations",
-          "sectionId": "build-the-application",
+          "sectionId": "integrate",
           "title": "Persist conversations across restarts",
           "description": "Give each browser chat a durable session and restore its agent history after a server restart.",
           "story": "Riley can complete the support flow, but an application restart erases the conversation and forces the customer to repeat the problem. Give each browser chat a durable session so the support context survives the process.",
@@ -409,7 +409,7 @@
         },
         {
           "id": "package-for-deployment",
-          "sectionId": "deploy-and-operate",
+          "sectionId": "deploy",
           "title": "Package the application with Docker",
           "description": "Build a portable Docker image for the support application.",
           "story": "Riley's support flow works on a developer machine, but a deployment platform needs one repeatable artifact. Package the application so the same image moves through local testing and each deployment environment.",
@@ -440,7 +440,7 @@
         },
         {
           "id": "configure-runtime",
-          "sectionId": "deploy-and-operate",
+          "sectionId": "deploy",
           "title": "Configure the runtime",
           "description": "Validate runtime settings and keep secrets outside the application image.",
           "story": "The image can run anywhere, but each environment supplies a different host, port, model, storage path, and credential source. Turn those values into a validated runtime contract instead of reading environment variables throughout the application.",
@@ -471,7 +471,7 @@
         },
         {
           "id": "health-and-readiness",
-          "sectionId": "deploy-and-operate",
+          "sectionId": "deploy",
           "title": "Add health and readiness checks",
           "description": "Expose deployment probes and shut the service down cleanly.",
           "story": "A scheduler can start the support service, but it still cannot tell whether the process is alive, ready for traffic, or draining. Add explicit runtime signals before putting Riley's requests behind a load balancer.",
@@ -502,7 +502,7 @@
         },
         {
           "id": "deployment-smoke-test",
-          "sectionId": "deploy-and-operate",
+          "sectionId": "deploy",
           "title": "Run a deployment smoke test",
           "description": "Verify a deployed service with bounded, contract-focused checks.",
           "story": "The deployment reports success, but Riley still needs proof that the running service can accept a real support request. Add a smoke test that checks the public contract instead of trusting the deployment status alone.",
@@ -533,7 +533,7 @@
         },
         {
           "id": "release-safety",
-          "sectionId": "deploy-and-operate",
+          "sectionId": "deploy",
           "title": "Define rollback and cleanup",
           "description": "Make promotion, rollback, and cleanup decisions explicit.",
           "story": "A successful smoke test permits promotion, but a safe release also needs a known rollback target and an owner for temporary resources. Encode those decisions before the first production incident.",
@@ -564,7 +564,7 @@
         },
         {
           "id": "observe-lifecycle",
-          "sectionId": "production-readiness",
+          "sectionId": "operate",
           "title": "Observe the agent lifecycle",
           "description": "Use hooks to follow invocations, model calls, and tool calling.",
           "story": "The deployed application can serve Riley, but an operator cannot yet explain what happened inside a slow or failed turn. Capture the agent lifecycle without adding logging code to every tool.",
@@ -595,7 +595,7 @@
         },
         {
           "id": "emit-metrics",
-          "sectionId": "production-readiness",
+          "sectionId": "operate",
           "title": "Emit operational metrics",
           "description": "Turn lifecycle observations into counters and latency measurements.",
           "story": "A lifecycle trace explains one request, but the support team also needs stable measurements it can aggregate across many requests. Inspect the metrics that the SDK records for the same support turn.",
@@ -626,7 +626,7 @@
         },
         {
           "id": "handle-failures",
-          "sectionId": "production-readiness",
+          "sectionId": "operate",
           "title": "Handle retries and failures",
           "description": "Retry transient failures without repeating unsafe work.",
           "story": "A model endpoint can fail briefly, while invalid input and denied operations should fail immediately. Bound model retries so a transient outage does not turn into an unending request.",
@@ -657,7 +657,7 @@
         },
         {
           "id": "require-approval",
-          "sectionId": "production-readiness",
+          "sectionId": "operate",
           "title": "Require human approval",
           "description": "Pause sensitive work and resume it with an explicit decision.",
           "story": "Riley can request escalation, but some support cases carry account or fulfillment impact that requires a person to approve the action. Add a resumable approval point before the sensitive tool runs.",
@@ -688,7 +688,7 @@
         },
         {
           "id": "authorize-tools",
-          "sectionId": "production-readiness",
+          "sectionId": "operate",
           "title": "Enforce authorization boundaries",
           "description": "Limit tool access with an explicit actor and policy contract.",
           "story": "Approval protects one sensitive operation, but the service still needs a consistent rule for which role may read an order or create a support case. Enforce that rule before tool calling crosses the application boundary.",
@@ -697,9 +697,9 @@
             "Tool allowlists",
             "Deny-by-default policy"
           ],
-          "walkthrough": "Evaluate the current role and requested tool through one deterministic policy function. Allow order lookup for read-only roles, reserve case creation for the support role, and deny every unknown tool before business logic runs. This focused lesson does not change the HTTP server; carry authenticated actor context into the tool boundary and enforce the policy there before production. If a later workflow needs shell or file execution, keep Shell behind the same mediation policy and use Box when the workload requires a stronger isolated runtime. Neither belongs in the beginner agent by default.",
-          "tryIt": "Run the viewer and support-role paths. Confirm the viewer can look up ORD-123 but cannot create a case, while the support role can perform both operations. Identify where a Shell or Box policy check would run before execution.",
-          "challenge": "Add tenant context and audit every denied tool call, including an optional Shell or Box request.",
+          "walkthrough": "Evaluate the current role and requested tool through one deterministic policy function. Allow order lookup for read-only roles, reserve case creation for the support role, and deny every unknown tool before business logic runs. Carry authenticated actor context into the tool boundary, including before optional Shell or Box execution.",
+          "tryIt": "Run the viewer and support-role paths. Confirm the viewer can look up ORD-123 but cannot create a case, while the support role can perform both operations.",
+          "challenge": "Add tenant context and audit every denied tool call.",
           "checkpoint": "Each actor receives the minimum tool access required for the support task.",
           "implementation": "sdk-extension",
           "sources": {
@@ -719,7 +719,7 @@
         },
         {
           "id": "connect-mcp",
-          "sectionId": "advanced-patterns",
+          "sectionId": "extend",
           "title": "Connect MCP tools",
           "description": "Discover and use tools from an MCP server.",
           "story": "The support application owns order data, but shipping policy changes belong to another service. Connect that service through MCP so the agent can discover the policy tool without copying its implementation into the application.",
@@ -728,9 +728,9 @@
             "Remote tool discovery",
             "External tool trust boundaries"
           ],
-          "walkthrough": "Connect an MCP client to a shipping-policy server over the transport supported by the language SDK, discover its tools, and register an allowlisted policy tool with the support agent. Harness still assembles the base agent, while the SDK owns the MCP connection. Keep credentials and trust decisions at the connection boundary. Shell remains a separate optional execution integration.",
+          "walkthrough": "Connect an MCP client to a shipping-policy server over the transport supported by the language SDK, discover its tools, and register an allowlisted policy tool with the support agent. Harness still assembles the base agent, while the SDK owns the MCP connection. Keep credentials and trust decisions at the connection boundary.",
           "tryIt": "Start or select the lesson's MCP server, request the late-delivery policy for ORD-123, and inspect the discovered tool metadata. Confirm the agent cannot see tools outside the configured filter or unrelated Harness built-ins.",
-          "challenge": "Add a second policy tool and document whether it belongs in MCP, Shell, or an isolated Box workload before exposing it.",
+          "challenge": "Add a second policy tool and expose it through the same allowlist.",
           "checkpoint": "The application discovers an allowlisted MCP tool and can use it during the support workflow.",
           "implementation": "sdk-extension",
           "sources": {
@@ -750,7 +750,7 @@
         },
         {
           "id": "long-term-memory",
-          "sectionId": "advanced-patterns",
+          "sectionId": "extend",
           "title": "Add long-term memory",
           "description": "Remember durable customer preferences across independent sessions.",
           "story": "Session management restores one conversation, but Riley's communication preference should survive across separate support cases. Store only the durable fact instead of treating the entire transcript as memory.",
@@ -759,9 +759,9 @@
             "Scoped memory records",
             "Explicit memory writes and reads"
           ],
-          "walkthrough": "Store Riley's approved communication preference in a durable memory store, then search for that preference independently of the active conversation. Keep transient order status and support-case details out of long-term memory. Use Stash as an optional working-context layer when a workflow must organize larger files or multi-step artifacts; it is not a replacement for the SDK context manager.",
-          "tryIt": "Save the preference, restart the lesson, and search for it again. Confirm the full transcript was not stored, then classify the data as durable memory, transient context, or a Stash workspace artifact.",
-          "challenge": "Add customer scoping, expiry, and deletion controls, then sketch a Stash-backed path for a large support attachment without storing it as conversational memory.",
+          "walkthrough": "Store Riley's approved communication preference in a durable memory store, then search for it independently of the active conversation. Keep transient order status and support-case details out of long-term memory. Use Stash instead when a workflow needs larger working files or multi-step artifacts.",
+          "tryIt": "Save the preference, restart the lesson, and search for it again. Confirm the full transcript was not stored.",
+          "challenge": "Add customer scoping, expiry, and deletion controls.",
           "checkpoint": "A durable preference survives beyond one conversation without retaining the full transcript.",
           "implementation": "sdk-extension",
           "sources": {
@@ -781,7 +781,7 @@
         },
         {
           "id": "manage-context",
-          "sectionId": "advanced-patterns",
+          "sectionId": "extend",
           "title": "Manage long conversations",
           "description": "Bound the active conversation while preserving support-critical context.",
           "story": "A long-running support conversation can outgrow the model's useful context window. Keep recent turns and the support facts Riley still needs without sending the entire transcript on every request.",
@@ -812,7 +812,7 @@
         },
         {
           "id": "route-models",
-          "sectionId": "advanced-patterns",
+          "sectionId": "extend",
           "title": "Route requests across models",
           "description": "Configure named model candidates with bounded failover.",
           "story": "The support service should not depend on one model endpoint remaining available forever. Put multiple configured candidates behind one model router while keeping the support tools and application contract unchanged.",
@@ -821,9 +821,9 @@
             "Routing strategies",
             "Bounded failover"
           ],
-          "walkthrough": "Create named primary and fallback model candidates, choose a routing strategy, and limit how many times one invocation may switch models. Give the router to the same support agent so tools and response handling remain independent of the selected provider. Decider is an optional experimental companion for bounded classification or policy routing, not a replacement for deterministic authorization.",
-          "tryIt": "Run the request with both candidates configured, then point the primary at an unavailable model and inspect the bounded fallback behavior. Identify which choices belong to ModelRouter and which could be expressed as an allowlisted Decider outcome.",
-          "challenge": "Add another candidate, exclude models unavailable in the selected region, and keep any Decider result inside a fixed route set.",
+          "walkthrough": "Create named primary and fallback model candidates, choose a routing strategy, and limit how many times one invocation may switch models. Give the router to the same support agent so tools and response handling remain independent of the selected provider. Use Decider only for bounded choices inside an allowed route set.",
+          "tryIt": "Run the request with both candidates configured, then point the primary at an unavailable model and inspect the bounded fallback behavior.",
+          "challenge": "Add another candidate and exclude models unavailable in the selected region.",
           "checkpoint": "The support agent uses a model router with named candidates and a bounded fallback path.",
           "implementation": "sdk-extension",
           "sources": {
@@ -843,7 +843,7 @@
         },
         {
           "id": "optimize-tradeoffs",
-          "sectionId": "advanced-patterns",
+          "sectionId": "extend",
           "title": "Balance cost, latency, and quality",
           "description": "Evaluate model routes against an explicit operating objective.",
           "story": "The router works, but choosing names such as fast and quality does not prove that the policy serves Riley well. Measure each candidate against the support contract and select the route that meets quality within the operating budget.",
@@ -852,8 +852,8 @@
             "Latency and cost budgets",
             "Policy selection from measured results"
           ],
-          "walkthrough": "Evaluate candidate results against deterministic support requirements, record observed latency and estimated usage cost, and reject any route below the quality threshold. The SDK supplies results and metrics. A custom Strands Evals task can call the shared HTTP contract across Python, TypeScript, and Rust, while Decider can remain a separate optional bounded router after the evidence and allowed outcomes are defined.",
-          "tryIt": "Run the supplied candidate measurements and inspect why one route wins. As an optional follow-up, create a Python Evals task that calls one language service; no Evals runner is included in this workshop, and one request is not a production benchmark.",
+          "walkthrough": "Evaluate candidate results against deterministic support requirements, record observed latency and estimated usage cost, and reject any route below the quality threshold. The SDK supplies results and metrics. A custom Strands Evals task can call the shared HTTP contract across all three language services.",
+          "tryIt": "Run the supplied candidate measurements and inspect why one route wins. Treat the result as a workshop measurement, not a production benchmark.",
           "challenge": "Replace the fixed fixture with a versioned evaluation set, run it against all three language services through the shared API, and persist the evidence used for the release decision.",
           "checkpoint": "The final routing policy selects only candidates that satisfy explicit quality, latency, and cost objectives.",
           "implementation": "application",
