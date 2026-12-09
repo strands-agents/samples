@@ -77,8 +77,8 @@
   "families": {
     "agent-application": {
       "kind": "workshop",
-      "title": "Build an Agent Application",
-      "description": "Build a support application with Strands Harness first, compare direct Strands Harness SDK construction where it differs, then integrate, deploy, operate, and extend the same contract.",
+      "title": "Build a Support Agent, End to End",
+      "description": "Build Riley's support agent from its first prompt to a typed application you can deploy, operate, and extend, with Harness first and the SDK available for direct control.",
       "level": "beginner",
       "durationMinutes": 420,
       "defaultImplementation": "harness",
@@ -1335,8 +1335,8 @@
       "language": "python",
       "category": "learn",
       "categoryLabel": "Learn",
-      "title": "Build an Agent Application Workshop (Python)",
-      "description": "Build a Harness-first support application from agent fundamentals through typed UI, deployment, operations, MCP, memory, routing, and evaluation.",
+      "title": "Build a Support Agent, End to End",
+      "description": "Build Riley's support agent across 25 progressive lessons, from its first prompt and trusted tools to a typed application you can deploy, operate, and extend.",
       "tags": [
         "Agent loop",
         "deployment",
@@ -1351,7 +1351,7 @@
       "family": "agent-application",
       "docs": [
         {
-          "label": "Strands Agents documentation",
+          "label": "Documentation",
           "url": "https://strandsagents.com/"
         }
       ]
@@ -2143,8 +2143,8 @@
       "language": "rust",
       "category": "learn",
       "categoryLabel": "Learn",
-      "title": "Build an Agent Application Workshop (Rust)",
-      "description": "Follow a Harness-first, 25-lesson workshop that builds one Rust support application through typed UI, deployment, operations, and advanced integrations.",
+      "title": "Build a Support Agent, End to End",
+      "description": "Build Riley's support agent across 25 progressive lessons, from its first prompt and trusted tools to a typed application you can deploy, operate, and extend.",
       "tags": [],
       "path": "rust/01-learn/01-agent-application",
       "url": "https://github.com/strands-agents/samples/tree/main/rust/01-learn/01-agent-application",
@@ -2152,7 +2152,7 @@
       "family": "agent-application",
       "docs": [
         {
-          "label": "Strands Agents documentation",
+          "label": "Documentation",
           "url": "https://strandsagents.com/"
         }
       ]
@@ -2246,8 +2246,8 @@
       "language": "typescript",
       "category": "learn",
       "categoryLabel": "Learn",
-      "title": "Build an Agent Application Workshop (TypeScript)",
-      "description": "Build a Harness-first support application from agent fundamentals through typed UI, deployment, operations, MCP, memory, routing, and evaluation.",
+      "title": "Build a Support Agent, End to End",
+      "description": "Build Riley's support agent across 25 progressive lessons, from its first prompt and trusted tools to a typed application you can deploy, operate, and extend.",
       "tags": [],
       "path": "typescript/01-learn/08-agent-application",
       "url": "https://github.com/strands-agents/samples/tree/main/typescript/01-learn/08-agent-application",
@@ -2255,7 +2255,7 @@
       "family": "agent-application",
       "docs": [
         {
-          "label": "TypeScript Agent API",
+          "label": "TypeScript API",
           "url": "https://strandsagents.com/docs/api/typescript/Agent/"
         }
       ]

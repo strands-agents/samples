@@ -17,7 +17,7 @@ Build AI agents with the Strands Agents Python SDK.
 
 ## Getting Started
 
-1. **Want a guided project?** Complete [`Build an Agent Application`](./01-learn/21-agent-application/)
+1. **Want a guided project?** Complete [`Build a Support Agent, End to End`](./01-learn/21-agent-application/)
 2. **Want the smallest example?** Start with [`01-learn/01-first-agent`](./01-learn/01-first-agent/)
 3. **Ready to deploy?** See [`02-deploy`](./02-deploy/) for Lambda, Fargate, and AgentCore patterns
 4. **Connecting external services?** Check [`03-integrate`](./03-integrate/) for databases, protocols, and guardrails

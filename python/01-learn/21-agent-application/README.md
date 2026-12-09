@@ -1,16 +1,13 @@
-# Build an Agent Application (Python)
+# Build a Support Agent, End to End (Python)
 
-Build one support application from its first agent loop through deployment,
-operations, and advanced integrations.
+Build Riley's support agent across 25 progressive lessons, from its first
+prompt and trusted tools to a typed application you can deploy, operate, and
+extend.
 
-Riley opens a support chat because order `ORD-123` has not arrived. Across 25
-lessons and five tracks, you add trusted data, structured output, streaming, a
-typed browser interface, session management, deployment checks, operational
-controls, and advanced integrations. The complete path takes about seven hours
-and progresses from beginner to advanced.
-
-Each lesson adds one capability, gives you a command to run, and ends with a
-checkpoint and an optional challenge.
+Order `ORD-123` has not arrived. Each lesson adds one capability to the support
+journey, gives you a command to run, and ends with a checkpoint and an optional
+challenge. The complete path takes about seven hours and progresses from
+beginner to advanced.
 
 The runnable path is Harness-first. Every live lesson calls the shared
 `build_agent()` function, which uses Strands Harness by default. Set

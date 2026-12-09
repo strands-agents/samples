@@ -1,14 +1,13 @@
-# Build an Agent Application with Rust
+# Build a Support Agent, End to End (Rust)
 
-Follow a Harness-first, 25-lesson workshop that builds one Rust support
-application through typed UI, deployment, operations, and advanced
-integrations.
+Build Riley's support agent across 25 progressive lessons, from its first
+prompt and trusted tools to a typed application you can deploy, operate, and
+extend.
 
-Riley opens a support chat because order `ORD-123` has not arrived. Each lesson
-adds one capability, gives you a command to run, and ends with a checkpoint and
-an optional challenge. Follow the lessons in order for the complete application
-story, or use one lesson as a focused example. The workshop takes about seven
-hours and progresses from beginner to advanced.
+Order `ORD-123` has not arrived. Each lesson adds one capability to the support
+journey, gives you a command to run, and ends with a checkpoint and an optional
+challenge. The complete path takes about seven hours and progresses from
+beginner to advanced.
 
 The workshop uses the published `strands-harness` and `strands` crates and
 commits its lockfile so the 25 lessons resolve the same dependency graph in

@@ -9,4 +9,4 @@ assert.equal(
   "ORD-123 is in transit and is expected Friday.",
 );
 
-console.log("All deterministic Build an Agent Application checks passed.");
+console.log("All deterministic Build a Support Agent, End to End checks passed.");

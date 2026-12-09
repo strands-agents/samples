@@ -1,4 +1,4 @@
-"""Custom tools used by the Build an Agent Application workshop."""
+"""Custom tools used by the Build a Support Agent, End to End workshop."""
 
 from strands import tool
 

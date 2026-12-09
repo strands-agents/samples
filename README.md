@@ -160,7 +160,7 @@ main();
 </tr>
 </table>
 
-## Build an Agent Application Workshop
+## Build a Support Agent, End to End
 
 Build the same support application in Python, TypeScript, or Rust across 25
 lessons: Learn, Integrate, Deploy, Operate, and Extend. Each path starts with
@@ -196,7 +196,7 @@ to configure credentials and model access.
 
 ### Rust Samples
 
-- **[01-learn](./rust/01-learn/)** - Rust SDK tutorials and the cross-language Build an Agent Application workshop
+- **[01-learn](./rust/01-learn/)** - Rust SDK tutorials and the cross-language Build a Support Agent, End to End workshop
 
 ## Contributing ❤️
 

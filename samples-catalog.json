@@ -4,8 +4,8 @@
   "families": {
     "agent-application": {
       "kind": "workshop",
-      "title": "Build an Agent Application",
-      "description": "Build a support application with Strands Harness first, compare direct Strands Harness SDK construction where it differs, then integrate, deploy, operate, and extend the same contract.",
+      "title": "Build a Support Agent, End to End",
+      "description": "Build Riley's support agent from its first prompt to a typed application you can deploy, operate, and extend, with Harness first and the SDK available for direct control.",
       "level": "beginner",
       "durationMinutes": 420,
       "defaultImplementation": "harness",
@@ -914,31 +914,31 @@
   },
   "samples": {
     "python/01-learn/21-agent-application": {
-      "title": "Build an Agent Application Workshop (Python)",
+      "title": "Build a Support Agent, End to End",
       "family": "agent-application",
       "docs": [
         {
-          "label": "Strands Agents documentation",
+          "label": "Documentation",
           "url": "https://strandsagents.com/"
         }
       ]
     },
     "typescript/01-learn/08-agent-application": {
-      "title": "Build an Agent Application Workshop (TypeScript)",
+      "title": "Build a Support Agent, End to End",
       "family": "agent-application",
       "docs": [
         {
-          "label": "TypeScript Agent API",
+          "label": "TypeScript API",
           "url": "https://strandsagents.com/docs/api/typescript/Agent/"
         }
       ]
     },
     "rust/01-learn/01-agent-application": {
-      "title": "Build an Agent Application Workshop (Rust)",
+      "title": "Build a Support Agent, End to End",
       "family": "agent-application",
       "docs": [
         {
-          "label": "Strands Agents documentation",
+          "label": "Documentation",
           "url": "https://strandsagents.com/"
         }
       ]

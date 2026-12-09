@@ -12,7 +12,7 @@ Build AI agents with the Strands Agents TypeScript SDK.
 
 ## Getting Started
 
-Complete [`Build an Agent Application`](./01-learn/08-agent-application/) for
+Complete [`Build a Support Agent, End to End`](./01-learn/08-agent-application/) for
 a guided project, or start with
 [`01-learn/01-first-agent`](./01-learn/01-first-agent/) for the smallest
 example.

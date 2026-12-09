@@ -5,6 +5,6 @@ enough to understand in a single sitting.
 
 | Workshop | Checkpoints | Runtime |
 | --- | --- | --- |
-| [01: Build an Agent Application](01-agent-application/) | Learn, integrate, deploy, operate, and extend one support application across 25 lessons | Amazon Bedrock for live checkpoints; offline contracts and tests |
+| [01: Build a Support Agent, End to End](01-agent-application/) | Learn, integrate, deploy, operate, and extend one support application across 25 lessons | Amazon Bedrock for live checkpoints; offline contracts and tests |
 
-Start with Build an Agent Application if you are new to the Rust SDK.
+Start with Build a Support Agent, End to End if you are new to the Rust SDK.

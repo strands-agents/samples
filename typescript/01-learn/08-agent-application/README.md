@@ -1,14 +1,13 @@
-# Build an Agent Application (TypeScript)
+# Build a Support Agent, End to End (TypeScript)
 
-Build one support application from its first agent loop through deployment,
-operations, and advanced integrations. Across 25 lessons in five tracks, you
-help Riley check order `ORD-123`, request support, and operate the application
-safely.
+Build Riley's support agent across 25 progressive lessons, from its first
+prompt and trusted tools to a typed application you can deploy, operate, and
+extend.
 
-The full workshop takes about seven hours and progresses from beginner to
-advanced. Each lesson adds one capability, gives you a command to run, and
-ends with a checkpoint and optional challenge. Follow the lessons in order, or
-stop after any track with a useful working application.
+Order `ORD-123` has not arrived. Each lesson adds one capability to the support
+journey, gives you a command to run, and ends with a checkpoint and an optional
+challenge. The complete path takes about seven hours and progresses from
+beginner to advanced.
 
 ## What you will build
 
