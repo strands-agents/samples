@@ -28,7 +28,7 @@ test('workshop Docker contexts exclude local credentials', async () => {
   for (const relativePath of ignores) {
     const contents = await readFile(path.join(REPOSITORY_ROOT, relativePath), 'utf8')
     for (const pattern of ['.env', '.env.*', '*.pem', '*.key']) {
-      assert.match(contents, new RegExp(`^${pattern.replaceAll('.', '\\.').replace('*', '.*')}$`, 'm'))
+      assert.match(contents, new RegExp(`^${pattern.replaceAll('.', '\\.').replaceAll('*', '.*')}$`, 'm'))
     }
   }
 })
