@@ -7,6 +7,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const GENERATOR = fileURLToPath(new URL('./generate-samples-manifest.mjs', import.meta.url))
+const REPOSITORY_ROOT = path.dirname(GENERATOR)
 const SAMPLE_ID = 'python/01-learn/01-example'
 const DOCS = [{ label: 'Documentation', url: 'https://example.com/docs' }]
 const LESSON_NARRATIVE = {
@@ -16,6 +17,21 @@ const LESSON_NARRATIVE = {
   tryIt: 'Run the lesson with ORD-123 and observe the stable support fields.',
   challenge: 'Change the customer prompt while preserving the same support boundary.',
 }
+
+test('workshop Docker contexts exclude local credentials', async () => {
+  const ignores = [
+    'python/01-learn/21-agent-application/.dockerignore',
+    'typescript/01-learn/08-agent-application/.dockerignore',
+    'rust/01-learn/01-agent-application/.dockerignore',
+  ]
+
+  for (const relativePath of ignores) {
+    const contents = await readFile(path.join(REPOSITORY_ROOT, relativePath), 'utf8')
+    for (const pattern of ['.env', '.env.*', '*.pem', '*.key']) {
+      assert.match(contents, new RegExp(`^${pattern.replaceAll('.', '\\.').replace('*', '.*')}$`, 'm'))
+    }
+  }
+})
 
 async function writeCatalog(root, { samples = {}, collections = [], families = {} }) {
   await writeFile(
@@ -217,6 +233,7 @@ test('publishes an ordered cross-language workshop family outside collections', 
         description: 'Build the same agent in multiple languages.',
         level: 'beginner',
         durationMinutes: 60,
+        defaultImplementation: 'harness',
         sections: [
           {
             id: 'agent-fundamentals',
@@ -255,6 +272,7 @@ test('publishes an ordered cross-language workshop family outside collections', 
             description: 'Configure and invoke a minimal agent.',
             ...LESSON_NARRATIVE,
             checkpoint: 'The agent responds using its system prompt.',
+            implementation: 'assembly',
             sources: {
               python: {
                 path: '01_first_agent.py',
@@ -273,6 +291,7 @@ test('publishes an ordered cross-language workshop family outside collections', 
             description: 'Give the agent a deterministic capability.',
             ...LESSON_NARRATIVE,
             checkpoint: 'The agent uses the deterministic tool.',
+            implementation: 'assembly',
             sources: {
               python: {
                 path: '02_add_a_tool.py',
@@ -315,6 +334,7 @@ test('publishes an ordered cross-language workshop family outside collections', 
       description: 'Build the same agent in multiple languages.',
       level: 'beginner',
       durationMinutes: 60,
+      defaultImplementation: 'harness',
       sections: [
         {
           id: 'agent-fundamentals',
@@ -354,6 +374,7 @@ test('publishes an ordered cross-language workshop family outside collections', 
           description: 'Configure and invoke a minimal agent.',
           ...LESSON_NARRATIVE,
           checkpoint: 'The agent responds using its system prompt.',
+          implementation: 'assembly',
           sources: {
             python: {
               path: '01_first_agent.py',
@@ -373,6 +394,7 @@ test('publishes an ordered cross-language workshop family outside collections', 
           description: 'Give the agent a deterministic capability.',
           ...LESSON_NARRATIVE,
           checkpoint: 'The agent uses the deterministic tool.',
+          implementation: 'assembly',
           sources: {
             python: {
               path: '02_add_a_tool.py',
@@ -412,6 +434,7 @@ test('validates workshop family language mappings and sample metadata', async (t
     description: 'Build an agent.',
     level: 'beginner',
     durationMinutes: 60,
+    defaultImplementation: 'harness',
     lessons: [
       {
         id: 'first-agent',
@@ -419,6 +442,7 @@ test('validates workshop family language mappings and sample metadata', async (t
         description: 'Configure and invoke a minimal agent.',
         ...LESSON_NARRATIVE,
         checkpoint: 'The agent responds using its system prompt.',
+        implementation: 'assembly',
         sources: {
           typescript: {
             path: 'src/01_first_agent.ts',
@@ -478,6 +502,7 @@ test('rejects unsupported family kinds', async (t) => {
         description: 'Build an agent.',
         level: 'beginner',
         durationMinutes: 60,
+        defaultImplementation: 'harness',
         lessons: [
           {
             id: 'first-agent',
@@ -485,6 +510,7 @@ test('rejects unsupported family kinds', async (t) => {
             description: 'Configure and invoke a minimal agent.',
             ...LESSON_NARRATIVE,
             checkpoint: 'The agent responds using its system prompt.',
+            implementation: 'assembly',
             sources: {
               python: {
                 path: '01_first_agent.py',
@@ -520,6 +546,7 @@ test('requires lesson checkpoints and sources for every mapped language', async 
     description: 'Configure and invoke a minimal agent.',
     ...LESSON_NARRATIVE,
     checkpoint: ' ',
+    implementation: 'assembly',
     sources: {
       python: {
         path: '01_first_agent.py',
@@ -533,6 +560,7 @@ test('requires lesson checkpoints and sources for every mapped language', async 
     description: 'Build an agent.',
     level: 'beginner',
     durationMinutes: 60,
+    defaultImplementation: 'harness',
     lessons: [lesson],
     samples: { python: SAMPLE_ID },
   }
@@ -576,6 +604,7 @@ test('validates optional lesson section metadata', async (t) => {
     description: 'Build an agent and turn it into an application.',
     level: 'beginner',
     durationMinutes: 120,
+    defaultImplementation: 'harness',
     lessons: [
       {
         id: 'first-agent',
@@ -584,6 +613,7 @@ test('validates optional lesson section metadata', async (t) => {
         description: 'Configure and invoke a minimal agent.',
         ...LESSON_NARRATIVE,
         checkpoint: 'The agent responds using its system prompt.',
+        implementation: 'assembly',
         sources: {
           python: {
             path: '01_first_agent.py',
@@ -621,6 +651,7 @@ test('publishes durable workshop sections and resolves section ids', async (t) =
     description: 'Configure and invoke a minimal agent.',
     ...LESSON_NARRATIVE,
     checkpoint: 'The agent responds using its system prompt.',
+    implementation: 'assembly',
     sources: {
       python: {
         path: '01_first_agent.py',
@@ -634,6 +665,7 @@ test('publishes durable workshop sections and resolves section ids', async (t) =
     description: 'Build an agent and turn it into an application.',
     level: 'beginner',
     durationMinutes: 120,
+    defaultImplementation: 'harness',
     sections: [
       {
         id: 'agent-fundamentals',
@@ -715,6 +747,7 @@ test('requires available workshop sections to be complete and ordered', async (t
     description: `Complete the ${id} lesson.`,
     ...LESSON_NARRATIVE,
     checkpoint: `The ${id} checkpoint passes.`,
+    implementation: 'assembly',
     sources: {
       python: {
         path: sourcePath,
@@ -737,6 +770,7 @@ test('requires available workshop sections to be complete and ordered', async (t
     description: 'Build an agent and turn it into an application.',
     level: 'beginner',
     durationMinutes: 120,
+    defaultImplementation: 'harness',
     sections: [
       {
         id: 'agent-fundamentals',
@@ -801,6 +835,7 @@ test('requires complete lesson narrative metadata', async (t) => {
     description: 'Configure and invoke a minimal agent.',
     ...LESSON_NARRATIVE,
     checkpoint: 'The agent responds using its system prompt.',
+    implementation: 'assembly',
     sources: {
       python: {
         path: '01_first_agent.py',
@@ -814,6 +849,7 @@ test('requires complete lesson narrative metadata', async (t) => {
     description: 'Build an agent.',
     level: 'beginner',
     durationMinutes: 60,
+    defaultImplementation: 'harness',
     lessons: [lesson],
     samples: { python: SAMPLE_ID },
   }
@@ -855,6 +891,7 @@ test('validates strict, safe, existing lesson source metadata', async (t) => {
     description: 'Build an agent.',
     level: 'beginner',
     durationMinutes: 60,
+    defaultImplementation: 'harness',
     lessons: [
       {
         id: 'first-agent',
@@ -862,6 +899,7 @@ test('validates strict, safe, existing lesson source metadata', async (t) => {
         description: 'Configure and invoke a minimal agent.',
         ...LESSON_NARRATIVE,
         checkpoint: 'The agent responds using its system prompt.',
+        implementation: 'assembly',
         sources: { python: source },
       },
     ],

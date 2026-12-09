@@ -1,8 +1,5 @@
 """Lesson 16: observe the agent loop with typed lifecycle hooks."""
 
-import os
-
-from strands import Agent
 from strands.hooks import (
     AfterInvocationEvent,
     AfterToolCallEvent,
@@ -12,6 +9,7 @@ from strands.hooks import (
     HookRegistry,
 )
 
+from agent_factory import build_agent
 from agent_tools import get_order_status
 
 
@@ -35,12 +33,10 @@ class LifecycleLog(HookProvider):
         print(f"invocation completed: {event.agent.name}")
 
 
-agent = Agent(
-    model=os.getenv("MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
-    system_prompt="Use the order-status tool before discussing an order.",
+agent = build_agent(
+    instructions="Use the order-status tool before discussing an order.",
     tools=[get_order_status],
     hooks=[LifecycleLog()],
-    callback_handler=None,
 )
 
 result = agent("Where is ORD-123?")

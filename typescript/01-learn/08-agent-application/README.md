@@ -15,8 +15,40 @@ stop after any track with a useful working application.
 - A grounded, tested agent that uses trusted order data.
 - A typed browser application with validated UI actions and session
   management.
-- A deployable, observable service with approval and authorization controls.
+- A deployable service plus focused patterns for observability, approval, and authorization.
 - Extensions using MCP tools, memory, context management, and model routing.
+
+## Harness first, SDK always available
+
+Every model-backed lesson calls `createWorkshopAgent()` in
+`src/agent-factory.ts`. The default path uses Strands Harness because it
+assembles a preconfigured SDK `Agent` and normalizes model providers with less
+application code:
+
+```bash
+npm run lesson:1
+```
+
+Run the same lesson with the lower-level Strands SDK assembly path:
+
+```bash
+STRANDS_IMPLEMENTATION=sdk npm run lesson:1
+```
+
+The application tools, UI contract, tests, HTTP service, deployment artifact,
+and operations policy stay the same in both modes. The difference is agent
+assembly:
+
+| Concern | Harness path | SDK path |
+|---|---|---|
+| Agent construction | `createHarness()` supplies coordinated defaults. | `new Agent()` receives each dependency explicitly. |
+| Model selection | Accepts a provider-qualified model reference. | Builds the provider model object directly. |
+| Context | Uses Harness `auto` context management unless a lesson overrides it. | The workshop explicitly supplies the same current strategy instead of inheriting the SDK's deprecated sliding-window compatibility default. |
+| Capabilities | The workshop disables Harness built-in tools, plugins, background execution, skills, memory, and implicit sessions, then grants only lesson capabilities. | The workshop passes the same lesson tools and explicit context policy to the SDK. |
+| Advanced APIs | Returns a regular SDK `Agent`, so hooks, metrics, interventions, MCP, and routing remain available. | Uses those SDK APIs directly. |
+
+This keeps Harness as the recommended starting point without hiding the SDK
+concepts that each later lesson teaches.
 
 ## Workshop map
 
@@ -31,9 +63,7 @@ stop after any track with a useful working application.
 ## Prerequisites
 
 - Node.js 22 or later
-- AWS credentials with access to Amazon Bedrock for lessons that invoke a
-  model
-- Model access for the configured model or inference profile
+- Credentials for the model provider used by model-backed lessons
 - Docker for lesson 11
 
 ## Setup
@@ -43,15 +73,70 @@ cd typescript/01-learn/08-agent-application
 npm install
 ```
 
-Live model lessons use `global.anthropic.claude-sonnet-4-6` by default.
-Override it when needed:
+Live model lessons use Amazon Bedrock and
+`global.anthropic.claude-sonnet-4-6` by default. Choose another hosted or
+local provider without changing lesson code:
 
 ```bash
-export MODEL_ID=your-model-or-inference-profile-id
+# Amazon Bedrock
+export MODEL_PROVIDER=bedrock
+export MODEL_ID=global.anthropic.claude-sonnet-4-6
+
+# Anthropic
+export MODEL_PROVIDER=anthropic
+export MODEL_ID=claude-sonnet-4-6
+export ANTHROPIC_API_KEY=...
+
+# OpenAI
+export MODEL_PROVIDER=openai
+export MODEL_ID=gpt-5.2
+export OPENAI_API_KEY=...
+
+# OpenRouter through its OpenAI-compatible API
+export MODEL_PROVIDER=openrouter
+export MODEL_ID=anthropic/claude-sonnet-4.6
+export OPENROUTER_API_KEY=...
+
+# Ollama on the local machine
+export MODEL_PROVIDER=ollama
+export MODEL_ID=llama3.2
 ```
+
+Ollama defaults to `http://127.0.0.1:11434`; Harness also honors
+`OLLAMA_HOST`. `MODEL_BASE_URL` overrides the root Anthropic endpoint. For
+OpenAI, OpenRouter, and Ollama it selects the SDK's OpenAI-compatible Chat
+adapter; the default OpenAI path uses the SDK's default API. It is not used for
+Bedrock; use `AWS_ENDPOINT_URL_BEDROCK_RUNTIME` for a custom Bedrock endpoint.
+The offline suite validates configuration and client selection. Verify
+streaming, tool use, and structured output with the exact endpoint and model
+version you plan to deploy.
 
 Model output can vary between runs. The workshop keeps business rules, input
 validation, authorization policy, and release decisions deterministic.
+
+## Where the wider Strands toolkit fits
+
+Harness and the Harness SDK are the two runnable agent-assembly paths in every
+model-backed lesson. The other Strands projects stay optional and enter at
+clear boundaries:
+
+- [Shell](https://strandsagents.com/docs/user-guide/shell/) has a native Node.js
+  API and an MCP server. Put it behind the lesson 20 authorization policy when
+  the workflow needs approved command execution. Use
+  [Box](https://strandsagents.com/docs/user-guide/box/) when the work needs a
+  stronger isolated runtime.
+- [Stash](https://strandsagents.com/docs/user-guide/stash/overview/) offers a
+  TypeScript `StrandsStash` memory manager for larger working files and
+  multi-step artifacts. It is optional and distinct from transient context
+  management.
+- [Evals](https://strandsagents.com/docs/user-guide/evals-sdk/) can call the
+  shared service through a custom Python evaluation task. This workshop does
+  not include that runner.
+- [Decider](https://strandsagents.com/docs/labs/strands-decider/overview/) is a
+  separate decision service that can provide a bounded classification or
+  routing signal. Deterministic authorization remains application policy.
+
+The TypeScript workshop does not require any of these optional projects.
 
 ## Learn
 
@@ -108,15 +193,75 @@ their location, and `SUPPORT_API_TOKEN` to require a bearer token on `/api`
 routes. The token must contain at least 16 characters. Health endpoints remain
 available to platform probes.
 
+`SUPPORT_API_TOKEN` is intended for API clients and the smoke test. The bundled
+browser UI deliberately does not receive or send a bearer secret. Leave this
+setting unset for the bundled UI and protect browser deployments with
+same-origin session or ingress authentication.
+
 Lesson 14 expects a running server. It sends one model-backed chat request, so
 it can incur model usage. The request has a timeout and validates the response
 contract rather than exact model text. If the API uses a token, export the
 same `SUPPORT_API_TOKEN` before running the smoke test.
 
+### Choose a deployment target
+
+The `Dockerfile` is the portable baseline. Build the same OCI image for
+Kubernetes, Amazon ECS or Fargate, App Runner, EKS, or EC2. The service keeps
+its browser contract at `/api/chat` and also exposes a thin Amazon Bedrock
+AgentCore Runtime HTTP adapter:
+
+- `GET /ping` returns AgentCore's `{"status":"Healthy"}` process status.
+- `POST /invocations` accepts `{ "prompt": "...", "sessionId": "..." }`.
+
+AgentCore uses port 8080 by default. Its default runtime architecture is
+ARM64, so build the image to match. The local command below uses the default
+Bedrock provider; export short-lived AWS credentials first, or replace these
+variables with the selected provider's credential:
+
+```bash
+docker buildx build --platform linux/arm64 --load \
+  -t strands-support-typescript .
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e PORT=8080 \
+  -e MODEL_PROVIDER="${MODEL_PROVIDER:-bedrock}" \
+  -e AWS_REGION \
+  -e AWS_ACCESS_KEY_ID \
+  -e AWS_SECRET_ACCESS_KEY \
+  -e AWS_SESSION_TOKEN \
+  strands-support-typescript
+curl http://127.0.0.1:8080/ping
+curl -X POST http://127.0.0.1:8080/invocations \
+  -H 'content-type: application/json' \
+  -d '{"prompt":"Check ORD-123","sessionId":"demo"}'
+```
+
+In AgentCore, the adapter uses the
+`X-Amzn-Bedrock-AgentCore-Runtime-Session-Id` header for conversation
+isolation. The body `sessionId` remains a local-testing convenience.
+Set `MODEL_ID` and `MODEL_BASE_URL` when the selected provider needs them. An
+Ollama server running on the host needs a container-reachable URL such as
+`http://host.docker.internal:11434/v1`, not `127.0.0.1` inside the container.
+
+AgentCore authenticates requests at the runtime boundary. Do not expose
+`/invocations` directly to the internet; when running outside AgentCore,
+protect it at the ingress or add application authentication. Use an
+AgentCore authorizer and a least-privilege runtime IAM role in production.
+
+For Vercel, reuse `SupportChat` and the shared contracts from a serverless
+route instead of starting this long-running Express process. The separate
+Next.js and Vercel sample linked below shows that adapter shape.
+
+`.workshop-sessions` and `.strands` are local, single-process stores. They are
+useful for the workshop but are not safe persistence for ephemeral containers
+or multiple replicas. Use a shared durable session and memory backend, or make
+the service stateless, before scaling beyond one process.
+
 ## Operate
 
-The deployed application gains evidence about its work and boundaries around
-failure and sensitive actions.
+The next five lessons are focused, deterministic operational patterns. They do
+not cumulatively modify the Express server; after each lesson, choose whether
+to wire that hook, retry strategy, approval flow, or authorization policy into
+`SupportChat` and the authenticated request boundary.
 
 | # | Lesson | Run | Checkpoint |
 |---|---|---|---|
@@ -152,7 +297,7 @@ application and conversation grow.
 |---|---|---|---|
 | 21 | Connect MCP tools | `npm run lesson:21` | The real `McpClient` invokes the tool through the agent, then a model turn can use it in a support answer. |
 | 22 | Add long-term memory | `npm run lesson:22` | The real `MemoryManager` and `FileMemoryStore` return Riley's saved preference. |
-| 23 | Manage context | `npm run lesson:23` | The real sliding-window manager limits the active message window. |
+| 23 | Manage context | `npm run lesson:23` | Inspect whether the current `auto` strategy replaced the large tool result with an offloaded reference. |
 | 24 | Route models | `npm run lesson:24` | The real `ModelRouter` allows at most one successful model switch. |
 | 25 | Optimize tradeoffs | `npm run lesson:25` | A deterministic benchmark fixture selects a profile, then live SDK metrics are reported separately. |
 
@@ -230,6 +375,7 @@ npm run compile
 08-agent-application/
 ├── src/
 │   ├── 01_first_agent.ts … 25_optimize_tradeoffs.ts
+│   ├── agent-factory.ts
 │   ├── mcp-support-server.ts
 │   ├── server.ts
 │   ├── support-chat.ts
@@ -249,8 +395,9 @@ definition itself.
 
 ## Cost and cleanup
 
-Model-invoking lessons can incur Amazon Bedrock usage charges. The workshop
-does not provision persistent AWS resources.
+Model-invoking lessons can incur charges from the selected hosted provider.
+Local Ollama runs use your machine instead. The workshop does not provision
+persistent cloud resources.
 
 Remove these local artifacts when you finish:
 
@@ -263,4 +410,10 @@ Remove these local artifacts when you finish:
 ## Next steps
 
 - [TypeScript SDK tutorials](../)
+- [Express chatbot](../07-express-chatbot/) for a focused streaming, MCP, and
+  intervention backend
+- [Dynamic UI rendering](../../03-ux-demos/dynamic-ui/) for a smaller
+  generative UI reference application
+- [Next.js and Vercel adapter](../../02-deploy/02-nextjs-vercel-adapter/) for a
+  framework-specific deployment path
 - [Strands Agents documentation](https://strandsagents.com/)

@@ -1,6 +1,6 @@
-import { Agent, BedrockModel } from "@strands-agents/sdk";
 import { HumanInTheLoop } from "@strands-agents/sdk/vended-interventions/hitl";
 
+import { createWorkshopAgent } from "./agent-factory.js";
 import { createSupportCase, getOrderStatus } from "./tools.js";
 
 const approval = new HumanInTheLoop({
@@ -11,11 +11,7 @@ const approval = new HumanInTheLoop({
   },
 });
 
-const agent = new Agent({
-  model: new BedrockModel({
-    modelId:
-      process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-  }),
+const agent = await createWorkshopAgent({
   tools: [getOrderStatus, createSupportCase],
   interventions: [approval],
   printer: false,

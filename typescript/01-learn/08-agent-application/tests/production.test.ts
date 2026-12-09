@@ -13,6 +13,10 @@ import {
   evaluateTradeoffs,
   selectOperatingProfile,
 } from "../src/25_optimize_tradeoffs.js";
+import {
+  normalizeAgentCoreSessionId,
+  parseAgentCoreInvocation,
+} from "../src/agentcore-http.js";
 
 test("runtime configuration applies defaults and redacts the token", () => {
   const config = loadRuntimeConfig({
@@ -22,6 +26,8 @@ test("runtime configuration applies defaults and redacts the token", () => {
   assert.deepEqual(config, {
     host: "127.0.0.1",
     port: 8000,
+    implementation: "harness",
+    modelProvider: "bedrock",
     modelId: "global.anthropic.claude-sonnet-4-6",
     sessionDir: ".workshop-sessions",
     persistSessions: false,
@@ -30,7 +36,10 @@ test("runtime configuration applies defaults and redacts the token", () => {
   assert.deepEqual(publicRuntimeConfig(config), {
     host: "127.0.0.1",
     port: 8000,
+    implementation: "harness",
+    modelProvider: "bedrock",
     modelId: "global.anthropic.claude-sonnet-4-6",
+    modelBaseUrl: undefined,
     sessionDir: ".workshop-sessions",
     persistSessions: false,
     apiTokenConfigured: true,
@@ -44,22 +53,54 @@ test("runtime configuration rejects an invalid port", () => {
 test("readiness changes from starting to ready to draining", () => {
   const gate = new ReadinessGate();
 
+  assert.deepEqual(gate.agentCoreHealth(), { status: "Healthy" });
   assert.deepEqual(gate.readiness(), {
     status: "starting",
     ready: false,
   });
   gate.markReady();
+  assert.deepEqual(gate.agentCoreHealth(), { status: "Healthy" });
   assert.deepEqual(gate.readiness(), {
     status: "ready",
     ready: true,
   });
   gate.beginDrain();
   gate.markReady();
+  assert.deepEqual(gate.agentCoreHealth(), { status: "Healthy" });
   assert.deepEqual(gate.readiness(), {
     status: "draining",
     ready: false,
   });
   assert.deepEqual(gate.health(), { status: "ok" });
+});
+
+test("AgentCore requests accept runtime session ids without exposing them as paths", () => {
+  const runtimeSessionId = "Runtime_SESSION/With:Characters";
+  const normalized = normalizeAgentCoreSessionId(runtimeSessionId);
+
+  assert.match(normalized, /^agentcore-[a-f0-9]{48}$/u);
+  assert.equal(normalizeAgentCoreSessionId(runtimeSessionId), normalized);
+  assert.deepEqual(
+    parseAgentCoreInvocation({
+      prompt: "Check ORD-123",
+      sessionId: runtimeSessionId,
+    }),
+    {
+      chat: normalized,
+      message: "Check ORD-123",
+    },
+  );
+  assert.deepEqual(
+    parseAgentCoreInvocation(
+      { prompt: "Check ORD-123", sessionId: "body-session" },
+      "header-session",
+    ),
+    {
+      chat: "header-session",
+      message: "Check ORD-123",
+    },
+  );
+  assert.equal(parseAgentCoreInvocation({ sessionId: "missing-message" }), undefined);
 });
 
 test("smoke checks validate probes and the chat response contract", async () => {

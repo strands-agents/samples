@@ -1,7 +1,11 @@
 node_modules
 dist
+.env
+.env.*
 .workshop-sessions
 .workshop-memory
 .git
 tests
+*.key
 *.log
+*.pem

@@ -1,8 +1,9 @@
 import { fileURLToPath } from "node:url";
 
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { Agent, BedrockModel, McpClient } from "@strands-agents/sdk";
+import { McpClient } from "@strands-agents/sdk";
 
+import { createWorkshopAgent } from "./agent-factory.js";
 const sourceMode = import.meta.url.endsWith(".ts");
 const serverPath = fileURLToPath(
   new URL(
@@ -19,11 +20,7 @@ const client = new McpClient({
   prefix: "workshop",
   toolFilters: { allowed: ["get_support_policy"] },
 });
-const agent = new Agent({
-  model: new BedrockModel({
-    modelId:
-      process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-  }),
+const agent = await createWorkshopAgent({
   systemPrompt:
     "Use the workshop_get_support_policy tool before answering a support-policy question.",
   tools: [client],

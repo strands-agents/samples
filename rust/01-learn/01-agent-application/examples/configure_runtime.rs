@@ -6,6 +6,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Validated runtime configuration:");
     println!("{}", serde_json::to_string_pretty(&config)?);
     println!("\nThe process will listen on http://{}", config.address());
-    println!("Credentials stay in the AWS default credential chain and are not printed.");
+    println!(
+        "Provider credentials stay in their environment or credential chain and are not printed."
+    );
     Ok(())
 }

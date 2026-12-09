@@ -85,4 +85,3 @@ def create_support_case(order_id: str, reason: str) -> dict[str, str]:
             reason=clean_reason,
         )
     )
-

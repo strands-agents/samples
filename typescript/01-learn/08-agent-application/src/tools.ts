@@ -21,4 +21,3 @@ export const createSupportCase = tool({
   }),
   callback: ({ orderId, reason }) => createCase(orderId, reason),
 });
-

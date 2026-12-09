@@ -3,10 +3,11 @@
 import os
 from typing import Any
 
-from strands import Agent, InterventionHandler
+from strands import InterventionHandler
 from strands.hooks import BeforeToolCallEvent
 from strands.interventions import Confirm, Proceed
 
+from agent_factory import build_agent
 from agent_tools import create_support_case, get_order_status
 
 
@@ -27,15 +28,13 @@ class SupportCaseApproval(InterventionHandler):
         )
 
 
-agent = Agent(
-    model=os.getenv("MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
-    system_prompt=(
+agent = build_agent(
+    instructions=(
         "Use the order-status tool, then create a support case for ORD-123 "
         "because the package has not moved."
     ),
     tools=[get_order_status, create_support_case],
     interventions=[SupportCaseApproval()],
-    callback_handler=None,
 )
 
 result = agent("Open the support case.")

@@ -7,8 +7,11 @@ publish = false
 
 [features]
 default = []
-bedrock = ["strands/bedrock"]
-mcp = ["strands/mcp", "dep:rmcp"]
+live-model = []
+anthropic = ["live-model", "strands/anthropic", "strands-harness/anthropic"]
+bedrock = ["live-model", "strands/bedrock", "strands-harness/bedrock"]
+mcp = ["strands/mcp", "strands-harness/mcp", "dep:rmcp"]
+openai = ["live-model", "strands/openai", "strands-harness/openai"]
 
 [dependencies]
 axum = "0.8"
@@ -17,39 +20,43 @@ rmcp = { version = "3.9", default-features = false, features = ["server", "trans
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-strands = { git = "https://github.com/strands-agents/harness-sdk.git", rev = "9c5d95105a8660e78b166ca40a7ba99f8d67d0f9", default-features = false }
+strands = { version = "0.1.0", default-features = false }
+strands-harness = { version = "0.1.0", default-features = false }
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tower-http = { version = "0.6", features = ["fs"] }
 
 [[example]]
 name = "first_agent"
-required-features = ["bedrock"]
+required-features = ["live-model"]
 
 [[example]]
 name = "add_a_tool"
-required-features = ["bedrock"]
+required-features = ["live-model"]
 
 [[example]]
 name = "structured_output"
-required-features = ["bedrock"]
+required-features = ["live-model"]
 
 [[example]]
 name = "stream_responses"
-required-features = ["bedrock"]
+required-features = ["live-model"]
 
 [[example]]
 name = "render_agent_ui"
-required-features = ["bedrock"]
+required-features = ["live-model"]
 
 [[example]]
 name = "serve_chat_api"
-required-features = ["bedrock"]
+required-features = ["live-model"]
 
 [[example]]
 name = "persist_conversations"
-required-features = ["bedrock"]
+required-features = ["live-model"]
+
+[[example]]
+name = "manage_context"
+required-features = ["live-model"]
 
 [[example]]
 name = "connect_mcp"
 required-features = ["mcp"]
-

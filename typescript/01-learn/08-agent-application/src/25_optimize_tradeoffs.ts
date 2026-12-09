@@ -1,6 +1,9 @@
 import { pathToFileURL } from "node:url";
 
-import { Agent, BedrockModel } from "@strands-agents/sdk";
+import {
+  createWorkshopAgent,
+  workshopModelSettings,
+} from "./agent-factory.js";
 
 export type SupportTask = "status" | "escalation-summary";
 export type ProfileName = "fast" | "quality";
@@ -110,10 +113,10 @@ export function selectOperatingProfile(
   const modelId = selected.name === "fast"
     ? environment.FAST_MODEL_ID ??
       environment.MODEL_ID ??
-      "global.anthropic.claude-sonnet-4-6"
+      workshopModelSettings(environment).modelId
     : environment.QUALITY_MODEL_ID ??
       environment.MODEL_ID ??
-      "global.anthropic.claude-sonnet-4-6";
+      workshopModelSettings(environment).modelId;
 
   return {
     name: selected.name,
@@ -138,11 +141,9 @@ if (isMain) {
       : "status";
   const { criteria, evaluations } = evaluateTradeoffs(task);
   const profile = selectOperatingProfile(task);
-  const agent = new Agent({
-    model: new BedrockModel({
-      modelId: profile.modelId,
-      maxTokens: profile.maxTokens,
-    }),
+  const agent = await createWorkshopAgent({
+    modelId: profile.modelId,
+    maxTokens: profile.maxTokens,
     printer: false,
   });
 

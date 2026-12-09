@@ -3,13 +3,17 @@ use std::path::PathBuf;
 
 use serde::Serialize;
 
-pub const DEFAULT_MODEL_ID: &str = "global.anthropic.claude-sonnet-4-6";
+use crate::assembly::{Implementation, ModelProvider, ModelSettings};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RuntimeConfig {
     pub host: String,
     pub port: u16,
+    pub implementation: Implementation,
+    pub model_provider: ModelProvider,
     pub model_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_base_url: Option<String>,
     pub session_dir: PathBuf,
 }
 
@@ -45,12 +49,10 @@ impl RuntimeConfig {
                 .ok_or_else(|| ConfigError("PORT must be an integer from 1 to 65535".to_owned()))?,
             None => 8000,
         };
-        let model_id = lookup("MODEL_ID")
-            .or_else(|| lookup("BEDROCK_MODEL_ID"))
-            .unwrap_or_else(|| DEFAULT_MODEL_ID.to_owned());
-        if model_id.trim().is_empty() {
-            return Err(ConfigError("MODEL_ID cannot be empty".to_owned()));
-        }
+        let implementation = Implementation::from_lookup(|name| lookup(name))
+            .map_err(|error| ConfigError(error.to_string()))?;
+        let model = ModelSettings::from_lookup(|name| lookup(name))
+            .map_err(|error| ConfigError(error.to_string()))?;
         let session_dir = lookup("SESSION_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(".workshop-sessions"));
@@ -58,7 +60,10 @@ impl RuntimeConfig {
         Ok(Self {
             host,
             port,
-            model_id,
+            implementation,
+            model_provider: model.provider,
+            model_id: model.model_id,
+            model_base_url: model.base_url,
             session_dir,
         })
     }
@@ -132,6 +137,18 @@ pub fn validate_readiness_response(status_line: &str, body: &str) -> Result<(), 
             != Some(true)
     {
         return Err("readiness body did not report configured dependencies".to_owned());
+    }
+    Ok(())
+}
+
+pub fn validate_agentcore_ping_response(status_line: &str, body: &str) -> Result<(), String> {
+    if !status_line.contains(" 200 ") {
+        return Err(format!("AgentCore ping endpoint returned {status_line}"));
+    }
+    let value: serde_json::Value =
+        serde_json::from_str(body).map_err(|error| format!("invalid JSON body: {error}"))?;
+    if value.get("status").and_then(serde_json::Value::as_str) != Some("Healthy") {
+        return Err("AgentCore ping body did not report status=Healthy".to_owned());
     }
     Ok(())
 }
@@ -256,10 +273,7 @@ impl ProfileEvaluation {
     }
 }
 
-pub fn choose_profile<'a>(
-    profiles: &'a [ModelProfile],
-    goal: OptimizationGoal,
-) -> Option<&'a ModelProfile> {
+pub fn choose_profile(profiles: &[ModelProfile], goal: OptimizationGoal) -> Option<&ModelProfile> {
     profiles.iter().min_by(|left, right| match goal {
         OptimizationGoal::LowestCost => {
             let left_cost = left.input_cost_per_million + left.output_cost_per_million;
@@ -291,12 +305,12 @@ pub fn evaluate_profile(
     }
 }
 
-pub fn choose_qualified_profile<'a>(
-    profiles: &'a [ModelProfile],
+pub fn choose_qualified_profile(
+    profiles: &[ModelProfile],
     criteria: ProfileCriteria,
     input_tokens: u64,
     output_tokens: u64,
-) -> Option<&'a ModelProfile> {
+) -> Option<&ModelProfile> {
     profiles
         .iter()
         .filter(|profile| {

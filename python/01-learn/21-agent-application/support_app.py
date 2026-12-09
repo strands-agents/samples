@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
-from strands import Agent, tool
-from strands.session.file_session_manager import FileSessionManager
+from strands import tool
+from strands.session import SnapshotSessionManager
+from strands.storage import LocalFileStorage
 
+from agent_factory import build_agent
 from agent_tools import create_support_case, get_order_status
 from ui_actions import PREFIX, format_ui_action, parse_ui_action
 from ui_contract import Component
@@ -44,20 +45,21 @@ class Chat:
     ) -> None:
         self.ui: list[dict] = []
         session_manager = (
-            FileSessionManager(session_id=session_id, storage_dir=str(storage_dir))
+            SnapshotSessionManager(
+                session_id,
+                storage=LocalFileStorage(str(storage_dir)),
+            )
             if session_id is not None
             else None
         )
-        self.agent = Agent(
-            model=os.getenv("MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
-            system_prompt=SYSTEM_PROMPT,
+        self.agent = build_agent(
+            instructions=SYSTEM_PROMPT,
             tools=[
                 get_order_status,
                 create_support_case,
                 self.render_ui,
             ],
             session_manager=session_manager,
-            callback_handler=None,
         )
 
     @tool

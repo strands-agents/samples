@@ -41,9 +41,12 @@
     "check": "npm run build && npm run compile && npm test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.4.0",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@strands-agents/sdk": "1.19.0",
+    "@strands-agents/harness": "0.7.0",
+    "@strands-agents/sdk": "1.28.0",
     "express": "5.3.0",
+    "openai": "6.45.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -51,6 +54,8 @@
     "@types/node": "22.19.1",
     "tsx": "4.20.6",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1"
   }
 }
-

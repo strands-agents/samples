@@ -8,6 +8,7 @@ from production_support import SmokeResult, release_decision
 checks = [
     SmokeResult("liveness", True, "GET /health returned 200"),
     SmokeResult("readiness", True, "GET /ready returned 200"),
+    SmokeResult("AgentCore health contract", True, "GET /ping returned Healthy"),
     SmokeResult("chat contract", True, "POST /api/chat returned text and ui"),
 ]
 

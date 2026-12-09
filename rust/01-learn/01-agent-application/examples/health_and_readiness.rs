@@ -9,8 +9,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{}", serde_json::to_string_pretty(&health)?);
     println!("\nGET /ready");
     println!("{}", serde_json::to_string_pretty(&readiness)?);
+    println!("\nGET /ping");
+    println!(r#"{{"status":"Healthy"}}"#);
     println!(
-        "\nThe server publishes both endpoints. Readiness can fail without marking the process dead."
+        "\nThe server also exposes POST /invocations for Amazon Bedrock AgentCore. Readiness can fail without marking the process dead."
     );
     Ok(())
 }

@@ -3,10 +3,11 @@
 import os
 from typing import Any
 
-from strands import Agent, InterventionHandler
+from strands import InterventionHandler
 from strands.hooks import BeforeToolCallEvent
 from strands.interventions import Deny, Proceed
 
+from agent_factory import build_agent
 from agent_tools import create_support_case, get_order_status
 from production_support import authorize_tool
 
@@ -29,15 +30,13 @@ class RoleAuthorization(InterventionHandler):
 
 
 role = os.getenv("SUPPORT_ROLE", "viewer")
-agent = Agent(
-    model=os.getenv("MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
-    system_prompt=(
+agent = build_agent(
+    instructions=(
         "Check ORD-123, then create a support case because the package has not moved. "
         "Respect any authorization error returned by a tool."
     ),
     tools=[get_order_status, create_support_case],
     interventions=[RoleAuthorization(role)],
-    callback_handler=None,
 )
 
 print(f"role: {role}")

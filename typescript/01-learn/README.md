@@ -13,7 +13,7 @@ Step-by-step guides from basic agent creation to advanced patterns.
 | [`05-agent-state`](./05-agent-state/) | Manage agent state |
 | [`06-browser-agent`](./06-browser-agent/) | Build browser-based agents |
 | [`07-express-chatbot`](./07-express-chatbot/) | Express chatbot with SSE streaming, Zod tools and MCP |
-| [`08-agent-application`](./08-agent-application/) | Build, integrate, deploy, operate, and extend one support application through a 25-lesson workshop. |
+| [`08-agent-application`](./08-agent-application/) | Build a Harness-first support application from agent fundamentals through typed UI, deployment, operations, MCP, memory, routing, and evaluation. |
 
 ## Getting Started
 

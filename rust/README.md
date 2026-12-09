@@ -1,8 +1,7 @@
 # Rust samples
 
-Rust support in the Strands Agents SDK is currently a developer preview. The
-samples here favor small, reviewable programs and deterministic tests while the
-SDK approaches its first published crate release.
+The Rust samples favor small, reviewable programs and deterministic tests built
+on the published Strands Agents SDK crate.
 
 ## Learn
 
@@ -13,4 +12,3 @@ SDK approaches its first published crate release.
 The Rust samples require Rust 1.96 or newer. Workshops that call Amazon Bedrock
 also require AWS credentials and model access; each workshop identifies which
 steps can run entirely offline.
-

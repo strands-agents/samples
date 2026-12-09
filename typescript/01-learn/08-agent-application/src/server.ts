@@ -8,10 +8,11 @@ import {
   ReadinessGate,
   registerHealthRoutes,
 } from "./13_health_and_readiness.js";
+import { parseAgentCoreInvocation } from "./agentcore-http.js";
 import { SupportChat } from "./support-chat.js";
 
 const app = express();
-const chats = new Map<string, SupportChat>();
+const chats = new Map<string, Promise<SupportChat>>();
 const runtime = loadRuntimeConfig();
 const readiness = new ReadinessGate();
 const requestSchema = z.object({
@@ -21,6 +22,9 @@ const requestSchema = z.object({
 
 app.use(express.json());
 registerHealthRoutes(app, readiness);
+app.get("/ping", (_request, response) => {
+  response.json(readiness.agentCoreHealth());
+});
 
 app.use("/api", (request, response, next) => {
   if (
@@ -33,6 +37,20 @@ app.use("/api", (request, response, next) => {
   next();
 });
 
+function supportChat(chat: string): Promise<SupportChat> {
+  if (!chats.has(chat)) {
+    chats.set(
+      chat,
+      SupportChat.create(
+        runtime.persistSessions
+          ? { sessionId: chat, storageDir: runtime.sessionDir }
+          : {},
+      ),
+    );
+  }
+  return chats.get(chat)!;
+}
+
 app.post("/api/chat", async (request, response) => {
   const parsed = requestSchema.safeParse(request.body);
   if (!parsed.success) {
@@ -41,23 +59,35 @@ app.post("/api/chat", async (request, response) => {
   }
 
   const { chat, message } = parsed.data;
-  if (!chats.has(chat)) {
-    chats.set(
-      chat,
-      new SupportChat(
-        runtime.persistSessions
-          ? { sessionId: chat, storageDir: runtime.sessionDir }
-          : {},
-      ),
-    );
-  }
 
   try {
-    response.json(await chats.get(chat)!.send(message));
+    const chatSession = await supportChat(chat);
+    response.json(await chatSession.send(message));
   } catch (error) {
     chats.delete(chat);
     console.error("Support request failed; details intentionally omitted.");
     response.status(500).json({ error: "The agent hit an error. Please try that turn again." });
+  }
+});
+
+app.post("/invocations", async (request, response) => {
+  const invocation = parseAgentCoreInvocation(
+    request.body,
+    request.header("x-amzn-bedrock-agentcore-runtime-session-id"),
+  );
+  if (invocation === undefined) {
+    response.status(400).json({
+      error: "Expected prompt or message text and an optional sessionId.",
+    });
+    return;
+  }
+
+  try {
+    const chatSession = await supportChat(invocation.chat);
+    response.json(await chatSession.send(invocation.message));
+  } catch {
+    chats.delete(invocation.chat);
+    response.status(500).json({ error: "The agent invocation failed." });
   }
 });
 

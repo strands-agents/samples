@@ -21,6 +21,10 @@ export class ReadinessGate {
     return { status: "ok" };
   }
 
+  agentCoreHealth(): { status: "Healthy" } {
+    return { status: "Healthy" };
+  }
+
   readiness(): { status: ServicePhase; ready: boolean } {
     return {
       status: this.phase,

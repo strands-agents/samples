@@ -1,12 +1,8 @@
-import { Agent, BedrockModel } from "@strands-agents/sdk";
-
+import { createWorkshopAgent } from "./agent-factory.js";
 import { getOrderStatus } from "./tools.js";
 
 async function main(): Promise<void> {
-  const agent = new Agent({
-    model: new BedrockModel({
-      modelId: process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-    }),
+  const agent = await createWorkshopAgent({
     systemPrompt:
       "You are a concise support-triage assistant. Always use get_order_status before discussing an order.",
     tools: [getOrderStatus],
@@ -23,4 +19,3 @@ main().catch((error: unknown) => {
   console.error(error);
   process.exitCode = 1;
 });
-

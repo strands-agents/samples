@@ -1,6 +1,6 @@
-strands-agents>=1.63.0,<2.0
+strands-agents[anthropic,ollama,openai]>=1.67.0,<2.0
+strands-harness[anthropic,ollama,openai]>=0.6.0,<1.0
 pydantic>=2.11,<3
 fastapi>=0.115,<1
 uvicorn>=0.30,<1
 mcp>=1.23,<2
-

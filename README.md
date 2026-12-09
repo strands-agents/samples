@@ -31,7 +31,7 @@
     ◆ <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-mcp">MCP Server</a>
     <br>
     Harness (<a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-ts">TypeScript</a>)
-    ◆ SDK (<a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-ts">TypeScript</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/9c5d95105a8660e78b166ca40a7ba99f8d67d0f9/strands-rs">Rust preview</a>)
+    ◆ SDK (<a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-ts">TypeScript</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-rs">Rust</a>)
     ◆ <a href="https://github.com/strands-agents/box">Box</a>
     ◆ <a href="https://github.com/strands-agents/shell">Shell</a>
     ◆ <a href="https://github.com/strands-agents/evals">Evals</a>
@@ -163,11 +163,16 @@ main();
 ## Build an Agent Application Workshop
 
 Build the same support-triage application in Python, TypeScript, or Rust. The
-beginner workshop starts by teaching the agent loop in Learn, then connects the
-tested agent to typed UI, a local chat server, browser actions, and persistent
-conversations in Integrate. Deploy packages and verifies the service, Operate
-adds observability and safety controls, and Extend covers MCP tools, memory,
-context management, model routing, and optimization.
+workshop uses Strands Harness by default, then shows the direct Strands Harness
+SDK equivalent where agent assembly differs. Application contracts, tests, UI,
+deployment, and policy stay shared so the comparison focuses on real ownership
+boundaries.
+
+Learn introduces the agent loop, tools, structured output, and streaming.
+Integrate connects the tested agent to typed UI, a local chat server, browser
+actions, and persistent conversations. Deploy packages and verifies the
+service, Operate adds observability and safety controls, and Extend covers MCP,
+memory, context management, model routing, and evaluation.
 
 The complete path contains 25 lessons across all five tracks.
 
@@ -175,9 +180,64 @@ The complete path contains 25 lessons across all five tracks.
 - [Start in TypeScript](./typescript/01-learn/08-agent-application/)
 - [Start in Rust](./rust/01-learn/01-agent-application/)
 
+Run any model-backed lesson with Harness, the recommended path:
+
+```bash
+STRANDS_IMPLEMENTATION=harness <lesson command>
+```
+
+Use the same lesson through direct SDK construction:
+
+```bash
+STRANDS_IMPLEMENTATION=sdk <lesson command>
+```
+
+Harness remains the default when the variable is omitted. The workshop
+disables unrelated built-in execution tools so the support agent receives only
+the capabilities introduced by the current lesson.
+
 ### Model Provider Setup
 
-Follow the instructions [here](https://strandsagents.com/docs/user-guide/sdk/model-providers/) to configure your model provider and model access.
+Select a provider with `MODEL_PROVIDER`, a model with `MODEL_ID`, and a
+provider-specific endpoint with `MODEL_BASE_URL` when needed. Anthropic expects
+its native API. OpenAI defaults use the provider's Responses path, while the
+OpenRouter and Ollama adapters use OpenAI-compatible Chat APIs. TypeScript also
+uses its Chat adapter when an OpenAI base URL is overridden. The language
+guides document each adapter and the compile or offline validation performed;
+verify live streaming, tools, and structured output with the exact endpoint
+and model version you plan to deploy.
+
+See the [Harness guide](https://strandsagents.com/docs/user-guide/harness/) and
+[model provider guide](https://strandsagents.com/docs/user-guide/sdk/model-providers/)
+for credentials and provider-specific options.
+
+### Deployment and optional extensions
+
+Docker and the shared HTTP contract are the portable baseline. Each language
+also documents Amazon Bedrock AgentCore through `/ping` and `/invocations`,
+plus suitable targets such as ECS, App Runner, EKS, EC2, Lambda, or Vercel.
+Local file-backed sessions are for one process; ephemeral or multi-replica
+deployments need a durable shared store or a stateless design.
+
+The final lessons show where related Strands projects fit without making them
+beginner defaults:
+
+- [Shell](https://strandsagents.com/docs/user-guide/shell/) mediates approved
+  command execution through native Python and Node.js APIs or its MCP server;
+  [Box](https://strandsagents.com/docs/user-guide/box/) provides a stronger
+  isolated runtime boundary.
+- [Stash](https://strandsagents.com/docs/user-guide/stash/overview/) holds
+  larger working files and multi-step artifacts. Python and TypeScript can add
+  its `StrandsStash` memory manager directly; Rust can integrate through the
+  Stash daemon or MCP boundary.
+- [Evals](https://strandsagents.com/docs/user-guide/evals-sdk/) is a Python
+  evaluation SDK. A custom task can call the shared HTTP contract for any
+  language service, but this workshop does not include that runner.
+- [Decider](https://strandsagents.com/docs/labs/strands-decider/overview/) is a
+  separate decision service for bounded classification or routing. It does not
+  replace deterministic authorization or the workshop HTTP contract.
+
+The core workshop remains runnable without any of these optional projects.
 
 ## Explore the Repository
 

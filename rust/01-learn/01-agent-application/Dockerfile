@@ -4,7 +4,7 @@ WORKDIR /workshop
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY examples ./examples
-RUN cargo build --locked --release --features bedrock --example persist_conversations
+RUN cargo build --locked --release --features bedrock,anthropic,openai --example persist_conversations
 
 FROM debian:bookworm-slim
 

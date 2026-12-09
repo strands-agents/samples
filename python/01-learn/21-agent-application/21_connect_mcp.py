@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import os
 import sys
 
 from mcp import StdioServerParameters, stdio_client
 from mcp.server.fastmcp import FastMCP
-from strands import Agent
 from strands.tools.mcp import MCPClient
+
+from agent_factory import build_agent
 
 server = FastMCP("shipping-policy")
 
@@ -28,11 +28,9 @@ def run_client() -> None:
         args=[str(__file__), "--server"],
     )
     with MCPClient(lambda: stdio_client(parameters)) as mcp_client:
-        agent = Agent(
-            model=os.getenv("MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
-            system_prompt="Use the MCP shipping-policy tool before recommending a next action.",
+        agent = build_agent(
+            instructions="Use the MCP shipping-policy tool before recommending a next action.",
             tools=[mcp_client],
-            callback_handler=None,
         )
         print(agent("What should Riley do while ORD-123 is in transit?"))
 

@@ -8,8 +8,8 @@ from dataclasses import asdict
 from time import perf_counter
 
 from pydantic import BaseModel, Field
-from strands import Agent
 
+from agent_factory import build_agent, default_model_id
 from agent_tools import get_order_status
 from production_support import (
     CandidateEvaluation,
@@ -32,13 +32,13 @@ class SupportAnswer(BaseModel):
 profiles = {
     "fast": ModelProfile(
         name="fast",
-        model_id=os.getenv("FAST_MODEL_ID", "global.anthropic.claude-haiku-4-5-20251001-v1:0"),
+        model_id=os.getenv("FAST_MODEL_ID", default_model_id("fast")),
         input_cost_per_million=float(os.getenv("FAST_INPUT_COST", "1")),
         output_cost_per_million=float(os.getenv("FAST_OUTPUT_COST", "5")),
     ),
     "quality": ModelProfile(
         name="quality",
-        model_id=os.getenv("QUALITY_MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
+        model_id=os.getenv("QUALITY_MODEL_ID", default_model_id("quality")),
         input_cost_per_million=float(os.getenv("QUALITY_INPUT_COST", "3")),
         output_cost_per_million=float(os.getenv("QUALITY_OUTPUT_COST", "15")),
     ),
@@ -91,14 +91,13 @@ def print_evaluation(
 def run_live_evaluation(profile: ModelProfile) -> CandidateEvaluation:
     """Measure one live invocation against the same deterministic contract."""
 
-    agent = Agent(
-        model=profile.model_id,
-        system_prompt=(
+    agent = build_agent(
+        model_id=profile.model_id,
+        instructions=(
             "Use the order-status tool. Copy the order id, status, and next action "
             "exactly from the tool result."
         ),
         tools=[get_order_status],
-        callback_handler=None,
     )
 
     started = perf_counter()

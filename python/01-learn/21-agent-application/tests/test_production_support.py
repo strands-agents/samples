@@ -34,20 +34,38 @@ class RuntimeConfigTests(unittest.TestCase):
                 "MODEL_ID": "example.model",
                 "SESSION_DIR": "/tmp/workshop-sessions",
                 "PERSIST_SESSIONS": "1",
-                "SUPPORT_API_KEY": "do-not-print",
+                "SUPPORT_API_KEY": "do-not-print-this-key",
             }
         )
 
         self.assertEqual(config.host, "0.0.0.0")
         self.assertEqual(config.port, 8080)
+        self.assertEqual(config.implementation, "harness")
+        self.assertEqual(config.model_provider, "bedrock")
         self.assertEqual(config.session_dir, Path("/tmp/workshop-sessions"))
         self.assertTrue(config.persist_sessions)
         self.assertEqual(config.safe_summary()["support_api_key"], "configured")
-        self.assertNotIn("do-not-print", repr(config.safe_summary()))
+        self.assertNotIn("do-not-print-this-key", repr(config.safe_summary()))
 
     def test_rejects_an_out_of_range_port(self) -> None:
         with self.assertRaisesRegex(ValueError, "between 1 and 65535"):
             RuntimeConfig.from_environment({"PORT": "70000"})
+
+    def test_uses_the_selected_provider_default_model(self) -> None:
+        config = RuntimeConfig.from_environment({"MODEL_PROVIDER": "ollama"})
+        self.assertEqual(config.model_id, "qwen3:8b")
+
+    def test_reuses_agent_factory_validation(self) -> None:
+        with self.assertRaisesRegex(ValueError, "STRANDS_IMPLEMENTATION"):
+            RuntimeConfig.from_environment({"STRANDS_IMPLEMENTATION": "magic"})
+        with self.assertRaisesRegex(ValueError, "MODEL_PROVIDER"):
+            RuntimeConfig.from_environment({"MODEL_PROVIDER": "magic"})
+
+    def test_rejects_empty_or_weak_api_keys(self) -> None:
+        for api_key in ("", "   ", "too-short"):
+            with self.subTest(api_key=api_key):
+                with self.assertRaisesRegex(ValueError, "at least 16 characters"):
+                    RuntimeConfig.from_environment({"SUPPORT_API_KEY": api_key})
 
 
 class ServiceHealthTests(unittest.TestCase):
@@ -80,10 +98,13 @@ class ReleaseSafetyTests(unittest.TestCase):
 
 class AuthorizationTests(unittest.TestCase):
     def test_optional_api_key_is_checked_without_logging_it(self) -> None:
+        api_key = "a-secure-test-key"
         self.assertTrue(api_key_allowed(None, None))
-        self.assertFalse(api_key_allowed("secret", None))
-        self.assertFalse(api_key_allowed("secret", "Bearer wrong"))
-        self.assertTrue(api_key_allowed("secret", "Bearer secret"))
+        self.assertFalse(api_key_allowed("", "Bearer "))
+        self.assertFalse(api_key_allowed("too-short", "Bearer too-short"))
+        self.assertFalse(api_key_allowed(api_key, None))
+        self.assertFalse(api_key_allowed(api_key, "Bearer wrong"))
+        self.assertTrue(api_key_allowed(api_key, f"Bearer {api_key}"))
 
     def test_role_policy_is_fail_closed(self) -> None:
         self.assertTrue(authorize_tool("viewer", "get_order_status"))

@@ -1,13 +1,12 @@
 import { pathToFileURL } from "node:url";
 
 import {
-  Agent,
-  BedrockModel,
   InterventionActions,
   InterventionHandler,
   type BeforeToolCallEvent,
 } from "@strands-agents/sdk";
 
+import { createWorkshopAgent } from "./agent-factory.js";
 import { createSupportCase, getOrderStatus } from "./tools.js";
 
 export type SupportRole = "viewer" | "support-agent";
@@ -44,11 +43,7 @@ if (isMain) {
   const role = process.env.SUPPORT_ROLE === "support-agent"
     ? "support-agent"
     : "viewer";
-  const agent = new Agent({
-    model: new BedrockModel({
-      modelId:
-        process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-    }),
+  const agent = await createWorkshopAgent({
     tools: [getOrderStatus, createSupportCase],
     interventions: [new RoleAuthorization(role)],
     printer: false,

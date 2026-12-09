@@ -8,13 +8,15 @@ from dataclasses import dataclass
 from hmac import compare_digest
 from pathlib import Path
 
-DEFAULT_MODEL_ID = "global.anthropic.claude-sonnet-4-6"
+from agent_factory import load_model_settings, selected_implementation
 
 
 @dataclass(frozen=True)
 class RuntimeConfig:
     host: str
     port: int
+    implementation: str
+    model_provider: str
     model_id: str
     session_dir: Path
     persist_sessions: bool
@@ -29,20 +31,31 @@ class RuntimeConfig:
         port = int(values.get("PORT", "8000"))
         if not 1 <= port <= 65_535:
             raise ValueError("PORT must be between 1 and 65535.")
+        implementation = selected_implementation(values)
+        model_settings = load_model_settings(values)
+        support_api_key = values.get("SUPPORT_API_KEY")
+        if support_api_key is not None:
+            support_api_key = support_api_key.strip()
+            if len(support_api_key) < 16:
+                raise ValueError("SUPPORT_API_KEY must contain at least 16 characters.")
 
         return cls(
             host=values.get("HOST", "127.0.0.1"),
             port=port,
-            model_id=values.get("MODEL_ID", DEFAULT_MODEL_ID),
+            implementation=implementation,
+            model_provider=model_settings.provider,
+            model_id=model_settings.model_id,
             session_dir=Path(values.get("SESSION_DIR", ".workshop-sessions")),
             persist_sessions=values.get("PERSIST_SESSIONS", "0") == "1",
-            support_api_key=values.get("SUPPORT_API_KEY"),
+            support_api_key=support_api_key,
         )
 
     def safe_summary(self) -> dict[str, object]:
         return {
             "host": self.host,
             "port": self.port,
+            "implementation": self.implementation,
+            "model_provider": self.model_provider,
             "model_id": self.model_id,
             "session_dir": str(self.session_dir),
             "persist_sessions": self.persist_sessions,
@@ -89,6 +102,8 @@ def api_key_allowed(
 
     if configured_key is None:
         return True
+    if len(configured_key.strip()) < 16:
+        return False
     if authorization is None or not authorization.startswith("Bearer "):
         return False
     return compare_digest(authorization.removeprefix("Bearer "), configured_key)

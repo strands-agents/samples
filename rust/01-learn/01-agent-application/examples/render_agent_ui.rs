@@ -1,16 +1,16 @@
-use strands_rust_agent_application::AWS_HELP;
+use strands_rust_agent_application::MODEL_HELP;
 use strands_rust_agent_application::application::SupportChat;
 
 #[tokio::main]
 async fn main() {
     if let Err(error) = run().await {
-        eprintln!("error: {error}\n\n{AWS_HELP}");
+        eprintln!("error: {error}\n\n{MODEL_HELP}");
         std::process::exit(1);
     }
 }
 
 async fn run() -> strands::Result<()> {
-    let mut chat = SupportChat::new(None, None)?;
+    let mut chat = SupportChat::new(None, None).await?;
     let reply = chat
         .send("Show Riley the latest status for order ORD-123 and the next step.")
         .await?;

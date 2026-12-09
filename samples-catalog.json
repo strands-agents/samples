@@ -5,9 +5,10 @@
     "agent-application": {
       "kind": "workshop",
       "title": "Build an Agent Application",
-      "description": "Learn the Strands agent loop in a support workflow, integrate it with a typed browser application, deploy and operate it, then extend it with advanced integrations.",
+      "description": "Build a support application with Strands Harness first, compare direct Strands Harness SDK construction where it differs, then integrate, deploy, operate, and extend the same contract.",
       "level": "beginner",
       "durationMinutes": 420,
+      "defaultImplementation": "harness",
       "sections": [
         {
           "id": "agent-fundamentals",
@@ -18,7 +19,8 @@
           "durationMinutes": 50,
           "status": "available",
           "topics": [
-            "Agent loop and model configuration",
+            "Harness-first assembly and direct SDK construction",
+            "Model provider configuration",
             "Tools and tool calling",
             "Structured output",
             "Streaming",
@@ -54,14 +56,15 @@
             "Runtime configuration and secrets",
             "Health, readiness, and graceful shutdown",
             "Deployment smoke tests",
+            "Deployment target selection",
             "Cleanup and rollback planning"
           ]
         },
         {
           "id": "production-readiness",
           "title": "Operate",
-          "description": "Observe, approve, and recover the support workflow under production-like failures.",
-          "outcome": "An observable support service with explicit failure behavior, approval points, and authorization boundaries.",
+          "description": "Study focused patterns for observing, approving, and recovering the support workflow, then choose which ones to integrate into the service.",
+          "outcome": "Tested operational patterns plus an explicit plan for wiring observability, failure handling, approval, and authorization into the deployed service.",
           "level": "intermediate",
           "durationMinutes": 90,
           "status": "available",
@@ -83,10 +86,12 @@
           "status": "available",
           "topics": [
             "MCP tools",
+            "Shell and Box execution boundaries",
             "Long-term memory",
+            "Stash for external working context",
             "Context management for long conversations",
             "Model routing",
-            "Cost, latency, and quality tradeoffs"
+            "Evals, Decider, and operating tradeoffs"
           ]
         }
       ],
@@ -98,14 +103,16 @@
           "description": "Configure a model, add a system prompt, and invoke a minimal agent.",
           "story": "Riley opens the support chat because order ORD-123 has not arrived. Before the application can inspect an order, it needs an assistant with a clear role, a safe boundary, and a useful first response.",
           "concepts": [
-            "Model and agent configuration",
+            "Harness-first agent assembly and direct SDK construction",
+            "Portable model provider configuration",
             "System prompts as behavioral boundaries",
             "One-turn invocation and result handling"
           ],
-          "walkthrough": "Create the smallest complete support agent: select the model, state that it must not invent order status, disable automatic printing so the application owns presentation, and invoke one turn. A typical response greets Riley and explains how the assistant can help without claiming to know where the package is.",
-          "tryIt": "Run the lesson once, then change Riley's message to ask for the current status of ORD-123. Inspect whether the assistant stays within its role and avoids claiming a status before a data source exists. If it does not, tighten the system prompt and run the request again.",
-          "challenge": "Tighten the system prompt so the assistant asks for an order ID when one is missing while keeping the response concise.",
+          "walkthrough": "Create the smallest complete support agent through Strands Harness, which is the recommended default. A shared factory selects the provider from MODEL_PROVIDER, MODEL_ID, and MODEL_BASE_URL, disables unrelated built-in tools, and assembles the prompt. Set STRANDS_IMPLEMENTATION=sdk to construct the same agent directly with the Strands Harness SDK. In both paths, state that the agent must not invent order status and keep presentation under application control.",
+          "tryIt": "Run the Harness path, then repeat with STRANDS_IMPLEMENTATION=sdk and compare the assembly code rather than expecting identical model wording. Change Riley's message to ask for ORD-123 and confirm both paths avoid claiming a status before a trusted data source exists.",
+          "challenge": "Switch to another configured provider without changing the prompt or support contract, then tighten the system prompt so the assistant asks for an order ID when one is missing.",
           "checkpoint": "Inspect a response shaped by the configured support role without a claimed order status.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "01_first_agent.py",
@@ -136,6 +143,7 @@
           "tryIt": "Ask for ORD-123 and inspect the tool trace and response. In a typical run, the agent uses the order-status tool and reports the in-transit fixture with Friday delivery. Then try an unknown order and inspect the tool's stable not-found result.",
           "challenge": "Add a second deterministic order fixture and verify the agent selects the correct record for each customer request.",
           "checkpoint": "In a typical run, the trace includes the order-status tool and the response reflects the known ORD-123 fixture.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "02_add_a_tool.py",
@@ -166,6 +174,7 @@
           "tryIt": "Run the lesson and inspect the customer, normalized order ID, status, and next action fields. Compare the typed object with the prose from the previous lesson and identify which values a UI could render directly.",
           "challenge": "Add an expected-delivery field to the output contract and update the prompt so the validated record carries the complete order status.",
           "checkpoint": "The response validates as a typed support-triage record.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "03_structured_output.py",
@@ -196,6 +205,7 @@
           "tryIt": "Run the lesson in a terminal and watch the response appear incrementally. Compare the time to first visible text with the non-streaming lesson, without assuming the final wording will be identical.",
           "challenge": "Track whether each event contains text, tool activity, or the final result and print a small event label without changing the customer-facing response.",
           "checkpoint": "Text appears incrementally before the final agent result.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "04_stream_responses.py",
@@ -226,6 +236,7 @@
           "tryIt": "Run the lesson and the language's full test command with network access disabled. Change the fixture status temporarily and observe which assertion catches the contract change.",
           "challenge": "Add tests for an unknown order and a blank support-case reason so the failure paths are as explicit as the happy path.",
           "checkpoint": "The deterministic support contract passes without a model or network.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "05_test_your_agent.py",
@@ -256,6 +267,7 @@
           "tryIt": "Print the component schema and locate the discriminator for each supported type. Create a sample status component, then try an unknown type and confirm validation rejects it.",
           "challenge": "Add a `priority` field with a constrained set of values to the status component and update its sample payload.",
           "checkpoint": "The component catalog produces a schema that accepts the supported UI and rejects unknown component types.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "06_define_ui_contract.py",
@@ -286,6 +298,7 @@
           "tryIt": "Request the latest status for ORD-123 and inspect the `{ \"text\": ..., \"ui\": [...] }` result. Confirm that the status component contains the deterministic fixture and that the text remains brief.",
           "challenge": "Ask the agent to offer support escalation after the status card and verify every returned action is one the application recognizes.",
           "checkpoint": "In a typical run, the order-status request returns brief reply text and validated UI components for ORD-123.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "07_render_agent_ui.py",
@@ -316,6 +329,7 @@
           "tryIt": "Start the server, open the loopback URL, and ask where ORD-123 is. Trace the request from the browser to the agent and back to the rendered status card.",
           "challenge": "Open a second browser profile or private window and confirm its chat ID receives independent in-memory conversation state.",
           "checkpoint": "The local browser client can send a message and, in a typical model turn, render the returned support status.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "server.py",
@@ -346,6 +360,7 @@
           "tryIt": "Run the offline action example, then use the browser to request support and submit a reason for ORD-123. Try an unknown action or malformed value and confirm it fails before reaching the model.",
           "challenge": "Add a maximum length for the escalation reason and cover both the accepted boundary and rejection path with tests.",
           "checkpoint": "A support form round-trips its action name and string values without accepting malformed payloads.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "09_handle_ui_actions.py",
@@ -376,6 +391,7 @@
           "tryIt": "Start the persistent server, discuss ORD-123, stop the process, and restart it without clearing the browser. Continue the conversation and verify the agent retains the earlier support context.",
           "challenge": "Use a separate session directory, create two browser chats, and inspect how their snapshots remain isolated.",
           "checkpoint": "After a server restart, the same browser chat loads its prior order-support history before continuing.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "10_persist_conversations.py",
@@ -403,9 +419,10 @@
             "Non-root runtime processes"
           ],
           "walkthrough": "Build a language-specific Docker image from the workshop's dependency metadata, copy only the files the service needs, and run the application as an unprivileged user. The image exposes the service port while leaving credentials and environment-specific values outside the image.",
-          "tryIt": "Build the image from the workshop directory and inspect its layers. Confirm that dependency installation is cached separately from application source and that no credential files enter the build context.",
+          "tryIt": "Build the image from the workshop directory and inspect its layers. Compare which layers are invalidated when dependency metadata changes versus when application source changes, and confirm that no credential files enter the build context.",
           "challenge": "Pin the base image by digest and generate a software bill of materials for the completed image.",
           "checkpoint": "Docker builds a portable image with a non-root runtime entry point.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "Dockerfile",
@@ -436,6 +453,7 @@
           "tryIt": "Run the lesson with the default development settings, then supply an invalid port and inspect the startup error. Add a temporary secret value and confirm the diagnostic output reports only whether it is configured.",
           "challenge": "Add an allowlisted environment name and reject configuration intended for a different deployment stage.",
           "checkpoint": "The application accepts valid runtime settings, rejects invalid input, and does not expose secret values.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "12_configure_runtime.py",
@@ -466,6 +484,7 @@
           "tryIt": "Run the readiness-state lesson and inspect the starting, ready, dependency-failure, and draining states. Then start the service, request both probes, and send a termination signal to exercise its graceful-shutdown path.",
           "challenge": "Add a readiness dependency that becomes unavailable and verify the health endpoint remains successful while readiness fails.",
           "checkpoint": "The service reports distinct health and readiness states and stops accepting new work during shutdown.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "13_health_and_readiness.py",
@@ -496,6 +515,7 @@
           "tryIt": "Run the smoke test against the local service, then point it at an unused port and inspect the actionable failure. Change the response schema temporarily and confirm the contract check catches it.",
           "challenge": "Emit a machine-readable result that a deployment pipeline can attach to the release record.",
           "checkpoint": "The smoke test confirms the service probes and support response contract within a fixed timeout.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "14_smoke_test.py",
@@ -522,10 +542,11 @@
             "Promotion and rollback gates",
             "Cleanup ownership"
           ],
-          "walkthrough": "Evaluate a candidate release against deterministic health, readiness, and smoke-test results. Promote only when every required signal passes; otherwise retain the current version and produce the rollback and cleanup actions that an operator must execute.",
-          "tryIt": "Run the passing release fixture, then fail one signal and inspect the rollback decision. Confirm the plan names the candidate artifact, previous artifact, session data policy, and temporary resources.",
-          "challenge": "Add a retention rule that keeps the previous two known-good artifacts and expires older releases.",
+          "walkthrough": "Evaluate a candidate release against deterministic health, readiness, and smoke-test results. Then select a deployment profile: portable Docker or Kubernetes, Amazon Bedrock AgentCore through the /ping and /invocations adapter, or a language-appropriate target such as ECS, App Runner, EKS, EC2, Lambda, or Vercel. Promote only when every required signal passes and the session state is suitable for the target's scaling model.",
+          "tryIt": "Run the passing release fixture, then fail one signal and inspect the rollback decision. Choose one deployment profile and confirm its port, probes, identity, secrets, scaling, and session-storage requirements are explicit.",
+          "challenge": "Add a target-specific gate without coupling the core release policy to one provider, and reject a multi-replica rollout when the session store is local.",
           "checkpoint": "The release plan promotes only verified artifacts and always includes rollback and cleanup actions.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "15_release_safety.py",
@@ -552,10 +573,11 @@
             "Event ordering",
             "Safe operational logging"
           ],
-          "walkthrough": "Register hooks around invocation and tool events, then record the event names and outcomes produced by one support turn. Keep prompts, credentials, and customer-provided values out of the operational log.",
+          "walkthrough": "Register hooks around invocation and tool events, then record the event names and outcomes produced by one support turn. Keep prompts, credentials, and customer-provided values out of the operational log. This focused lesson does not modify the HTTP server; register the selected hooks in the shared agent factory when you operationalize the pattern.",
           "tryIt": "Run one known-order request and inspect the event sequence. Model and tool choices can vary, but the trace should preserve the order of the lifecycle events that occurred.",
           "challenge": "Carry a request correlation identifier into each event without placing it in the model prompt.",
           "checkpoint": "One support turn produces an ordered lifecycle trace without logging sensitive content.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "16_observe_lifecycle.py",
@@ -582,10 +604,11 @@
             "Tool and trace measurements",
             "Structured metric snapshots"
           ],
-          "walkthrough": "Read the invocation metrics returned with the agent result and print a structured snapshot of cycles, usage, traces, and tool measurements that the selected SDK exposes. Leave the final transport to an OpenTelemetry collector or the platform's metric client.",
+          "walkthrough": "Read the invocation metrics returned with the agent result and print a structured snapshot of cycles, usage, traces, and tool measurements that the selected SDK exposes. Leave the final transport to an OpenTelemetry collector or the platform's metric client. This focused lesson does not add an exporter to the HTTP server; connect the chosen transport before treating the service as observable.",
           "tryIt": "Run a known-order request and inspect the available counters and traces. Confirm that order IDs, messages, and other high-cardinality values do not become metric labels.",
           "challenge": "Add a percentile calculation for recent invocation latency and alert when the sample crosses a fixed objective.",
           "checkpoint": "The lesson exposes a bounded operational metric snapshot for one support turn.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "17_emit_metrics.py",
@@ -612,10 +635,11 @@
             "Bounded backoff",
             "Safe retry boundaries"
           ],
-          "walkthrough": "Apply a bounded retry policy to transient model failures. Stop immediately for validation and authorization errors, and keep write-capable tools outside any application retry loop unless the operation has its own idempotency contract.",
+          "walkthrough": "Apply a bounded retry policy to transient model failures. Stop immediately for validation and authorization errors, and keep write-capable tools outside any application retry loop unless the operation has its own idempotency contract. This focused lesson demonstrates the policy in isolation; attach it to the server's model client before deployment.",
           "tryIt": "Run the normal request, then point the model configuration at an unavailable target and inspect the exhausted retry budget. Confirm the script surfaces the final error instead of retrying forever.",
           "challenge": "Add deterministic jitter and expose retry exhaustion through the metric contract from the previous lesson.",
           "checkpoint": "Transient model work has a finite recovery budget, while terminal and unsafe operations are not retried blindly.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "18_handle_failures.py",
@@ -642,10 +666,11 @@
             "Approval payload validation",
             "Deny-by-default behavior"
           ],
-          "walkthrough": "Pause before the support-case operation, return a compact approval request, and resume only after receiving a validated approve or deny decision. Treat missing, malformed, and expired decisions as denials.",
+          "walkthrough": "Pause before the support-case operation, return a compact approval request, and resume only after receiving a validated approve or deny decision. Treat missing, malformed, and expired decisions as denials. This focused lesson does not add an approval endpoint to the HTTP server; production integration must persist the interrupt and authenticate the reviewer who resumes it.",
           "tryIt": "Run the denied path, then provide an explicit approval and resume the same invocation. Confirm the tool runs only after the approval response is supplied.",
           "challenge": "Add an approval expiry and require the reviewer identity in the resume payload.",
           "checkpoint": "Sensitive support work runs only after an explicit, validated approval decision.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "19_require_approval.py",
@@ -672,10 +697,11 @@
             "Tool allowlists",
             "Deny-by-default policy"
           ],
-          "walkthrough": "Evaluate the current role and requested tool through one deterministic policy function. Allow order lookup for read-only roles, reserve case creation for the support role, and deny every unknown tool before business logic runs.",
-          "tryIt": "Run the viewer and support-role paths. Confirm the viewer can look up ORD-123 but cannot create a case, while the support role can perform both operations.",
-          "challenge": "Add tenant context and prove that identical order IDs in separate tenants remain isolated.",
+          "walkthrough": "Evaluate the current role and requested tool through one deterministic policy function. Allow order lookup for read-only roles, reserve case creation for the support role, and deny every unknown tool before business logic runs. This focused lesson does not change the HTTP server; carry authenticated actor context into the tool boundary and enforce the policy there before production. If a later workflow needs shell or file execution, keep Shell behind the same mediation policy and use Box when the workload requires a stronger isolated runtime. Neither belongs in the beginner agent by default.",
+          "tryIt": "Run the viewer and support-role paths. Confirm the viewer can look up ORD-123 but cannot create a case, while the support role can perform both operations. Identify where a Shell or Box policy check would run before execution.",
+          "challenge": "Add tenant context and audit every denied tool call, including an optional Shell or Box request.",
           "checkpoint": "Each actor receives the minimum tool access required for the support task.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "20_authorize_tools.py",
@@ -702,10 +728,11 @@
             "Remote tool discovery",
             "External tool trust boundaries"
           ],
-          "walkthrough": "Connect an MCP client to a shipping-policy server over the transport supported by the language SDK, discover its tools, and register an allowlisted policy tool with the support agent. Keep the connection lifecycle and agent-facing tool names explicit.",
-          "tryIt": "Start or select the lesson's MCP server, request the late-delivery policy for ORD-123, and inspect the discovered tool metadata. In a typical model-backed run, the agent can use the policy result in its answer.",
-          "challenge": "Add a second policy tool and allow only the read-only tools to enter the agent's tool catalog.",
+          "walkthrough": "Connect an MCP client to a shipping-policy server over the transport supported by the language SDK, discover its tools, and register an allowlisted policy tool with the support agent. Harness still assembles the base agent, while the SDK owns the MCP connection. Keep credentials and trust decisions at the connection boundary. Shell remains a separate optional execution integration.",
+          "tryIt": "Start or select the lesson's MCP server, request the late-delivery policy for ORD-123, and inspect the discovered tool metadata. Confirm the agent cannot see tools outside the configured filter or unrelated Harness built-ins.",
+          "challenge": "Add a second policy tool and document whether it belongs in MCP, Shell, or an isolated Box workload before exposing it.",
           "checkpoint": "The application discovers an allowlisted MCP tool and can use it during the support workflow.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "21_connect_mcp.py",
@@ -732,10 +759,11 @@
             "Scoped memory records",
             "Explicit memory writes and reads"
           ],
-          "walkthrough": "Store Riley's approved communication preference in a durable memory store, then search for that preference independently of the active conversation. Keep transient order status and support-case details out of long-term memory.",
-          "tryIt": "Save the preference, restart the lesson, and search for it again. Inspect the local memory files and confirm the full support transcript was not stored.",
-          "challenge": "Add customer scoping, expiry, and deletion controls so one customer cannot retrieve another customer's memory and can revoke a remembered preference.",
+          "walkthrough": "Store Riley's approved communication preference in a durable memory store, then search for that preference independently of the active conversation. Keep transient order status and support-case details out of long-term memory. Use Stash as an optional working-context layer when a workflow must organize larger files or multi-step artifacts; it is not a replacement for the SDK context manager.",
+          "tryIt": "Save the preference, restart the lesson, and search for it again. Confirm the full transcript was not stored, then classify the data as durable memory, transient context, or a Stash workspace artifact.",
+          "challenge": "Add customer scoping, expiry, and deletion controls, then sketch a Stash-backed path for a large support attachment without storing it as conversational memory.",
           "checkpoint": "A durable preference survives beyond one conversation without retaining the full transcript.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "22_long_term_memory.py",
@@ -758,14 +786,15 @@
           "description": "Bound the active conversation while preserving support-critical context.",
           "story": "A long-running support conversation can outgrow the model's useful context window. Keep recent turns and the support facts Riley still needs without sending the entire transcript on every request.",
           "concepts": [
-            "Conversation managers",
-            "Sliding context windows",
+            "Current automatic context management",
+            "Explicit context strategies",
             "Preserved support facts"
           ],
-          "walkthrough": "Configure the SDK's conversation manager with a bounded strategy, add enough history to exercise it, and inspect the active message list and context measurements. Treat durable support facts as application state or memory instead of assuming every old turn will remain.",
-          "tryIt": "Generate the lesson conversation and inspect the retained message count or context measurements. Add more turns and observe when the configured strategy reduces the active history.",
-          "challenge": "Preserve the current order and unresolved escalation in explicit state, then test which details survive when older turns leave the active context.",
+          "walkthrough": "Configure the current automatic context-management strategy, add enough history to trigger it, and inspect the context measurements. Harness configures the default strategy; the direct SDK path passes the same strategy to the agent. Keep durable order facts in tools, memory, or Stash instead of assuming every old turn will remain.",
+          "tryIt": "Run the context lesson in each language and compare total conversation activity with the managed context. Rust uses a deterministic model; Python and TypeScript seed the same oversized valid tool result before invoking the configured model. Verify both Harness and SDK paths preserve a valid user-assistant-tool sequence.",
+          "challenge": "Replace automatic management with an explicit strategy and preserve the current order and unresolved escalation outside transient history.",
           "checkpoint": "The active context uses a bounded management strategy while durable support facts remain outside transient history.",
+          "implementation": "assembly",
           "sources": {
             "python": {
               "path": "23_manage_context.py",
@@ -777,7 +806,7 @@
             },
             "rust": {
               "path": "examples/manage_context.rs",
-              "run": "cargo run --example manage_context"
+              "run": "cargo run --features live-model --example manage_context"
             }
           }
         },
@@ -792,10 +821,11 @@
             "Routing strategies",
             "Bounded failover"
           ],
-          "walkthrough": "Create named primary and fallback model candidates, choose a routing strategy, and limit how many times one invocation may switch models. Give the router to the same support agent so tools and response handling remain independent of the selected model provider.",
-          "tryIt": "Run the request with both candidates configured, then point the primary candidate at an unavailable model and inspect the bounded fallback behavior. Restore the primary before continuing.",
-          "challenge": "Add another candidate and a routing rule that excludes models unavailable in the selected region.",
+          "walkthrough": "Create named primary and fallback model candidates, choose a routing strategy, and limit how many times one invocation may switch models. Give the router to the same support agent so tools and response handling remain independent of the selected provider. Decider is an optional experimental companion for bounded classification or policy routing, not a replacement for deterministic authorization.",
+          "tryIt": "Run the request with both candidates configured, then point the primary at an unavailable model and inspect the bounded fallback behavior. Identify which choices belong to ModelRouter and which could be expressed as an allowlisted Decider outcome.",
+          "challenge": "Add another candidate, exclude models unavailable in the selected region, and keep any Decider result inside a fixed route set.",
           "checkpoint": "The support agent uses a model router with named candidates and a bounded fallback path.",
+          "implementation": "sdk-extension",
           "sources": {
             "python": {
               "path": "24_route_models.py",
@@ -822,10 +852,11 @@
             "Latency and cost budgets",
             "Policy selection from measured results"
           ],
-          "walkthrough": "Evaluate candidate results against deterministic support requirements, record observed latency and estimated usage cost, and reject any route below the quality threshold. Select the lowest-cost candidate that meets both the quality and latency objectives.",
-          "tryIt": "Run the supplied candidate measurements and inspect why one route wins. Tighten the latency or quality objective and observe the policy change.",
-          "challenge": "Capture live measurements from the model-routing lesson and compare them with the deterministic fixture before updating the policy.",
+          "walkthrough": "Evaluate candidate results against deterministic support requirements, record observed latency and estimated usage cost, and reject any route below the quality threshold. The SDK supplies results and metrics. A custom Strands Evals task can call the shared HTTP contract across Python, TypeScript, and Rust, while Decider can remain a separate optional bounded router after the evidence and allowed outcomes are defined.",
+          "tryIt": "Run the supplied candidate measurements and inspect why one route wins. As an optional follow-up, create a Python Evals task that calls one language service; no Evals runner is included in this workshop, and one request is not a production benchmark.",
+          "challenge": "Replace the fixed fixture with a versioned evaluation set, run it against all three language services through the shared API, and persist the evidence used for the release decision.",
           "checkpoint": "The final routing policy selects only candidates that satisfy explicit quality, latency, and cost objectives.",
+          "implementation": "application",
           "sources": {
             "python": {
               "path": "25_optimize_tradeoffs.py",

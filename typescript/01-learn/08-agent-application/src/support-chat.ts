@@ -1,12 +1,12 @@
 import {
   Agent,
-  BedrockModel,
   SessionManager,
   tool,
 } from "@strands-agents/sdk";
 import { LocalFileStorage } from "@strands-agents/sdk/storage";
 import { z } from "zod";
 
+import { createWorkshopAgent } from "./agent-factory.js";
 import { createSupportCase, getOrderStatus } from "./tools.js";
 import { formatUiAction, isUiAction, parseUiAction } from "./ui-actions.js";
 import { component, type Component } from "./ui.js";
@@ -40,10 +40,16 @@ export interface SupportChatOptions {
 }
 
 export class SupportChat {
-  private ui: Component[] = [];
-  private readonly agent: Agent;
+  private readonly ui: Component[];
 
-  constructor(options: SupportChatOptions = {}) {
+  private constructor(
+    private readonly agent: Agent,
+    ui: Component[],
+  ) {
+    this.ui = ui;
+  }
+
+  static async create(options: SupportChatOptions = {}): Promise<SupportChat> {
     const sessionManager = options.sessionId
       ? new SessionManager({
           sessionId: options.sessionId,
@@ -51,10 +57,8 @@ export class SupportChat {
         })
       : undefined;
 
-    this.agent = new Agent({
-      model: new BedrockModel({
-        modelId: process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-      }),
+    const ui: Component[] = [];
+    const agent = await createWorkshopAgent({
       systemPrompt,
       tools: [
         getOrderStatus,
@@ -66,7 +70,7 @@ export class SupportChat {
             components: z.array(component).describe("Components chosen from the typed catalog."),
           }),
           callback: ({ components }) => {
-            this.ui.push(...components);
+            ui.push(...components);
             return "The components are ready. Finish with one short plain-text reply.";
           },
         }),
@@ -74,6 +78,7 @@ export class SupportChat {
       sessionManager,
       printer: false,
     });
+    return new SupportChat(agent, ui);
   }
 
   async send(message: string): Promise<Reply> {
@@ -82,7 +87,7 @@ export class SupportChat {
       message = formatUiAction(action.name, action.values);
     }
 
-    this.ui = [];
+    this.ui.length = 0;
     const result = await this.agent.invoke(message);
     return { text: result.toString().trim(), ui: this.ui };
   }

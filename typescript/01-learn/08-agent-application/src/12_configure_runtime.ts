@@ -2,10 +2,20 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
+import {
+  workshopImplementation,
+  workshopModelSettings,
+} from "./agent-factory.js";
+
 const runtimeSchema = z.object({
   HOST: z.string().min(1).default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(8000),
-  MODEL_ID: z.string().min(1).default("global.anthropic.claude-sonnet-4-6"),
+  STRANDS_IMPLEMENTATION: z.enum(["harness", "sdk"]).default("harness"),
+  MODEL_PROVIDER: z
+    .enum(["bedrock", "anthropic", "openai", "openrouter", "ollama"])
+    .default("bedrock"),
+  MODEL_ID: z.string().min(1).optional(),
+  MODEL_BASE_URL: z.string().url().optional(),
   SESSION_DIR: z.string().min(1).default(".workshop-sessions"),
   PERSIST_SESSIONS: z.enum(["0", "1"]).default("0"),
   SUPPORT_API_TOKEN: z.string().min(16).optional(),
@@ -14,7 +24,10 @@ const runtimeSchema = z.object({
 export interface RuntimeConfig {
   host: string;
   port: number;
+  implementation: "harness" | "sdk";
+  modelProvider: "bedrock" | "anthropic" | "openai" | "openrouter" | "ollama";
   modelId: string;
+  modelBaseUrl?: string;
   sessionDir: string;
   persistSessions: boolean;
   apiToken?: string;
@@ -24,10 +37,14 @@ export function loadRuntimeConfig(
   environment: NodeJS.ProcessEnv = process.env,
 ): RuntimeConfig {
   const parsed = runtimeSchema.parse(environment);
+  const model = workshopModelSettings(environment);
   return {
     host: parsed.HOST,
     port: parsed.PORT,
-    modelId: parsed.MODEL_ID,
+    implementation: workshopImplementation(environment),
+    modelProvider: model.provider,
+    modelId: model.modelId,
+    ...(model.baseUrl ? { modelBaseUrl: model.baseUrl } : {}),
     sessionDir: parsed.SESSION_DIR,
     persistSessions: parsed.PERSIST_SESSIONS === "1",
     ...(parsed.SUPPORT_API_TOKEN ? { apiToken: parsed.SUPPORT_API_TOKEN } : {}),
@@ -38,7 +55,10 @@ export function publicRuntimeConfig(config: RuntimeConfig): Record<string, unkno
   return {
     host: config.host,
     port: config.port,
+    implementation: config.implementation,
+    modelProvider: config.modelProvider,
     modelId: config.modelId,
+    modelBaseUrl: config.modelBaseUrl,
     sessionDir: config.sessionDir,
     persistSessions: config.persistSessions,
     apiTokenConfigured: config.apiToken !== undefined,

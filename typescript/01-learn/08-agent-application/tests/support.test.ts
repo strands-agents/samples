@@ -81,4 +81,3 @@ test("validates a status component", () => {
     "status",
   );
 });
-

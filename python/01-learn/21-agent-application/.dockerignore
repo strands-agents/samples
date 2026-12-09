@@ -1,8 +1,12 @@
 .git
+.env
+.env.*
 .venv
 .workshop-memory
 .workshop-sessions
 __pycache__
+*.key
+*.pem
 *.pyc
 target
 tests

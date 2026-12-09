@@ -26,11 +26,13 @@ const FAMILY_METADATA_KEYS = new Set([
   'description',
   'level',
   'durationMinutes',
+  'defaultImplementation',
   'sections',
   'lessons',
   'samples',
 ])
 const WORKSHOP_LEVELS = new Set(['beginner', 'intermediate', 'advanced'])
+const WORKSHOP_IMPLEMENTATIONS = new Set(['assembly', 'sdk-extension', 'application'])
 const WORKSHOP_SECTION_STATUSES = new Set(['available', 'planned'])
 const WORKSHOP_SECTION_KEYS = new Set([
   'id',
@@ -54,6 +56,7 @@ const WORKSHOP_LESSON_KEYS = new Set([
   'tryIt',
   'challenge',
   'checkpoint',
+  'implementation',
   'sources',
 ])
 
@@ -421,6 +424,9 @@ function validateCatalog(catalog, discoveredSamples) {
     if (!Number.isInteger(family.durationMinutes) || family.durationMinutes <= 0) {
       throw new Error(`${label}.durationMinutes must be a positive integer`)
     }
+    if (family.defaultImplementation !== 'harness') {
+      throw new Error(`${label}.defaultImplementation must be "harness"`)
+    }
 
     if (family.sections !== undefined && !Array.isArray(family.sections)) {
       throw new Error(`${label}.sections must be an array`)
@@ -555,6 +561,12 @@ function validateCatalog(catalog, discoveredSamples) {
       assertNonEmptyString(lesson.tryIt, `${lessonLabel}.tryIt`)
       assertNonEmptyString(lesson.challenge, `${lessonLabel}.challenge`)
       assertNonEmptyString(lesson.checkpoint, `${lessonLabel}.checkpoint`)
+      assertNonEmptyString(lesson.implementation, `${lessonLabel}.implementation`)
+      if (!WORKSHOP_IMPLEMENTATIONS.has(lesson.implementation)) {
+        throw new Error(
+          `${lessonLabel}.implementation must be assembly, sdk-extension, or application`
+        )
+      }
       assertObject(lesson.sources, `${lessonLabel}.sources`)
       assertOnlyKeys(lesson.sources, new Set(familyLanguages), `${lessonLabel}.sources`)
 
@@ -600,6 +612,7 @@ function validateCatalog(catalog, discoveredSamples) {
         tryIt: lesson.tryIt,
         challenge: lesson.challenge,
         checkpoint: lesson.checkpoint,
+        implementation: lesson.implementation,
         sources,
       }
     })
@@ -630,6 +643,7 @@ function validateCatalog(catalog, discoveredSamples) {
       description: family.description,
       level: family.level,
       durationMinutes: family.durationMinutes,
+      defaultImplementation: family.defaultImplementation,
       ...(sections.length > 0 ? { sections } : {}),
       lessons,
       samples: familySamples,

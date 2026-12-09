@@ -1,36 +1,60 @@
-"""Lesson 23: bound long conversations with a conversation manager."""
+"""Lesson 23: offload a large tool result with automatic context management."""
 
-import os
-
-from strands import Agent
-from strands.agent.conversation_manager import SlidingWindowConversationManager
-
+from agent_factory import build_agent
 from agent_tools import get_order_status
 
-conversation_manager = SlidingWindowConversationManager(
-    window_size=6,
-    should_truncate_results=True,
-    per_turn=True,
-)
 
-agent = Agent(
-    model=os.getenv("MODEL_ID", "global.anthropic.claude-sonnet-4-6"),
-    system_prompt="Keep support answers concise and use trusted order data.",
+def count_offloaded(value: object) -> int:
+    """Count context-manager placeholders in a nested message value."""
+
+    if isinstance(value, dict):
+        return int("offloaded" in value) + sum(count_offloaded(item) for item in value.values())
+    if isinstance(value, list):
+        return sum(count_offloaded(item) for item in value)
+    return 0
+
+
+agent = build_agent(
+    instructions="Keep support answers concise and use trusted order data.",
     tools=[get_order_status],
-    conversation_manager=conversation_manager,
-    callback_handler=None,
+    context_manager="auto",
 )
 
-turns = [
-    "My name is Riley and I need help with ORD-123.",
-    "What is the current status?",
-    "What should I do if it does not arrive?",
-    "Remind me which order we are discussing.",
-    "Give me one concise final checkpoint.",
-]
+# Seed a valid prior tool exchange with a deliberately oversized result. The
+# next invocation always crosses auto mode's tool-result threshold, independent
+# of the live model's wording or tool choice.
+agent.messages.extend(
+    [
+        {
+            "role": "user",
+            "content": [{"text": "Load the carrier event history for ORD-123."}],
+        },
+        {
+            "role": "assistant",
+            "content": [
+                {
+                    "toolUse": {
+                        "toolUseId": "history-1",
+                        "name": "get_order_status",
+                        "input": {"order_id": "ORD-123"},
+                    }
+                }
+            ],
+        },
+        {
+            "role": "user",
+            "content": [
+                {
+                    "toolResult": {
+                        "toolUseId": "history-1",
+                        "status": "success",
+                        "content": [{"text": "carrier scan event " * 4_000}],
+                    }
+                }
+            ],
+        },
+    ]
+)
 
-for turn in turns:
-    print(f"Riley: {turn}")
-    print(f"Agent: {agent(turn)}")
-
-print(f"messages retained after management: {len(agent.messages)}")
+print(agent("Summarize the current order and next action in one sentence."))
+print(f"context placeholders created: {count_offloaded(agent.messages)}")

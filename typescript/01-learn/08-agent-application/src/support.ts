@@ -66,4 +66,3 @@ export function createSupportCase(orderId: string, reason: string): SupportCase 
     reason: cleanReason,
   };
 }
-

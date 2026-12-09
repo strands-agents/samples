@@ -4,15 +4,24 @@ use strands_rust_agent_application::application::{
     FieldKind, UiComponent, escalation_form, example_status_components, format_ui_action,
     parse_ui_action,
 };
+use strands_rust_agent_application::assembly::{Implementation, ModelProvider};
 use strands_rust_agent_application::production::{
     HealthReport, ModelProfile, ProfileCriteria, ReleaseDecision, ReleaseEvidence, RuntimeConfig,
     SupportRole, choose_qualified_profile, evaluate_profile, evaluate_release, tool_allowed,
-    validate_chat_response, validate_health_response, validate_readiness_response,
+    validate_agentcore_ping_response, validate_chat_response, validate_health_response,
+    validate_readiness_response,
 };
 use strands_rust_agent_application::{
     CreateSupportCase, LookupOrder, ORDER_ID, OrderRecord, SYSTEM_PROMPT, SupportCase,
     TriageSummary, create_support_case, lookup_order, normalize_order_id,
 };
+
+#[test]
+fn docker_image_includes_every_advertised_runtime_provider() {
+    let dockerfile = include_str!("../Dockerfile");
+
+    assert!(dockerfile.contains("--features bedrock,anthropic,openai"));
+}
 
 #[tokio::test]
 async fn typed_tool_returns_the_known_order() {
@@ -203,6 +212,8 @@ fn runtime_configuration_is_validated_without_mutating_the_process_environment()
         .expect("valid runtime configuration");
 
     assert_eq!(config.address(), "0.0.0.0:8080");
+    assert_eq!(config.implementation, Implementation::Harness);
+    assert_eq!(config.model_provider, ModelProvider::Bedrock);
     assert_eq!(config.model_id, "model-for-test");
     assert_eq!(
         config.session_dir,
@@ -228,6 +239,7 @@ fn health_and_smoke_contracts_separate_liveness_from_readiness() {
         )
         .is_ok()
     );
+    assert!(validate_agentcore_ping_response("HTTP/1.1 200 OK", r#"{"status":"Healthy"}"#).is_ok());
     assert!(
         validate_chat_response(
             "HTTP/1.1 200 OK",

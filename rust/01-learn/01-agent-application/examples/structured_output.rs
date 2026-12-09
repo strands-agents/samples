@@ -1,23 +1,19 @@
-use strands::{Agent, InvokeOptions};
-use strands_rust_agent_application::{
-    AWS_HELP, LookupOrder, SYSTEM_PROMPT, TriageSummary, bedrock_model,
-};
+use strands::InvokeOptions;
+use strands_rust_agent_application::assembly::{WorkshopAgentOptions, create_workshop_agent};
+use strands_rust_agent_application::{LookupOrder, MODEL_HELP, SYSTEM_PROMPT, TriageSummary};
 
 #[tokio::main]
 async fn main() {
     if let Err(error) = run().await {
-        eprintln!("error: {error}\n\n{AWS_HELP}");
+        eprintln!("error: {error}\n\n{MODEL_HELP}");
         std::process::exit(1);
     }
 }
 
 async fn run() -> strands::Result<()> {
-    let mut agent = Agent::builder()
-        .model(bedrock_model())
-        .system_prompt(SYSTEM_PROMPT)
-        .tools([LookupOrder])
-        .printer(false)
-        .build()?;
+    let mut agent =
+        create_workshop_agent(WorkshopAgentOptions::new(SYSTEM_PROMPT).tools([LookupOrder]))
+            .await?;
 
     let summary: TriageSummary = agent
         .invoke_with(

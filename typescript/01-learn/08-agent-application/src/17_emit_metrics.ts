@@ -1,12 +1,7 @@
-import { Agent, BedrockModel } from "@strands-agents/sdk";
-
+import { createWorkshopAgent } from "./agent-factory.js";
 import { getOrderStatus } from "./tools.js";
 
-const agent = new Agent({
-  model: new BedrockModel({
-    modelId:
-      process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-  }),
+const agent = await createWorkshopAgent({
   tools: [getOrderStatus],
   printer: false,
 });

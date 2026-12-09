@@ -1,36 +1,45 @@
 import {
-  Agent,
-  BedrockModel,
   FallbackStrategy,
   ModelRouter,
   RoutingCandidate,
 } from "@strands-agents/sdk";
 
+import {
+  createWorkshopAgent,
+  createWorkshopModel,
+  workshopModelSettings,
+} from "./agent-factory.js";
+
+const defaultModelId = workshopModelSettings().modelId;
 const primary = new RoutingCandidate({
   name: "primary",
   description: "The preferred support model.",
-  model: new BedrockModel({
-    modelId:
+  model: createWorkshopModel(
+    workshopModelSettings(
+      process.env,
       process.env.PRIMARY_MODEL_ID ??
       process.env.MODEL_ID ??
-      "global.anthropic.claude-sonnet-4-6",
-  }),
+      defaultModelId,
+    ),
+  ),
 });
 const fallback = new RoutingCandidate({
   name: "fallback",
   description: "A second model used when the primary model fails.",
-  model: new BedrockModel({
-    modelId:
+  model: createWorkshopModel(
+    workshopModelSettings(
+      process.env,
       process.env.FALLBACK_MODEL_ID ??
       process.env.MODEL_ID ??
-      "global.anthropic.claude-sonnet-4-6",
-  }),
+      defaultModelId,
+    ),
+  ),
 });
 const router = new ModelRouter([primary, fallback], {
   strategy: new FallbackStrategy(),
   maxSwitches: 1,
 });
-const agent = new Agent({
+const agent = await createWorkshopAgent({
   model: router,
   printer: false,
 });

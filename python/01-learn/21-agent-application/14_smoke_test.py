@@ -44,6 +44,15 @@ def main() -> None:
         status, body = request_json(base_url, "/ready")
         checks.append(SmokeResult("readiness", status == 200 and body.get("status") == "ready", str(body)))
 
+        status, body = request_json(base_url, "/ping")
+        checks.append(
+            SmokeResult(
+                "AgentCore health contract",
+                status == 200 and body.get("status") == "Healthy",
+                str(body),
+            )
+        )
+
         status, body = request_json(
             base_url,
             "/api/chat",

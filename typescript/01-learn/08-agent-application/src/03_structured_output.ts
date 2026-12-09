@@ -1,6 +1,6 @@
-import { Agent, BedrockModel } from "@strands-agents/sdk";
 import { z } from "zod";
 
+import { createWorkshopAgent } from "./agent-factory.js";
 import { getOrderStatus } from "./tools.js";
 
 const supportTriageSchema = z.object({
@@ -11,10 +11,7 @@ const supportTriageSchema = z.object({
 });
 
 async function main(): Promise<void> {
-  const agent = new Agent({
-    model: new BedrockModel({
-      modelId: process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-    }),
+  const agent = await createWorkshopAgent({
     systemPrompt: "Use the order tool, then return a concise support triage record.",
     tools: [getOrderStatus],
     printer: false,
@@ -34,4 +31,3 @@ main().catch((error: unknown) => {
   console.error(error);
   process.exitCode = 1;
 });
-

@@ -1,10 +1,7 @@
-import { Agent, BedrockModel } from "@strands-agents/sdk";
+import { createWorkshopAgent } from "./agent-factory.js";
 
 async function main(): Promise<void> {
-  const agent = new Agent({
-    model: new BedrockModel({
-      modelId: process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
-    }),
+  const agent = await createWorkshopAgent({
     systemPrompt:
       "You are a concise support-triage assistant. Be clear about what you know, and never invent an order status.",
     printer: false,
@@ -20,4 +17,3 @@ main().catch((error: unknown) => {
   console.error(error);
   process.exitCode = 1;
 });
-

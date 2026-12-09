@@ -2,16 +2,16 @@
 
 import os
 
-from strands import Agent
-from strands.models import BedrockModel, ModelRouter, RoutingCandidate
+from strands.models import ModelRouter, RoutingCandidate
 
+from agent_factory import build_agent, build_sdk_model, default_model_id, load_model_settings
 from agent_tools import get_order_status
 
-fast_model = BedrockModel(
-    model_id=os.getenv("FAST_MODEL_ID", "global.anthropic.claude-haiku-4-5-20251001-v1:0")
+fast_model = build_sdk_model(
+    load_model_settings(model_id=os.getenv("FAST_MODEL_ID", default_model_id("fast")))
 )
-quality_model = BedrockModel(
-    model_id=os.getenv("QUALITY_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
+quality_model = build_sdk_model(
+    load_model_settings(model_id=os.getenv("QUALITY_MODEL_ID", default_model_id("quality")))
 )
 
 router = ModelRouter(
@@ -30,11 +30,10 @@ router = ModelRouter(
     max_switches=1,
 )
 
-agent = Agent(
+agent = build_agent(
     model=router,
-    system_prompt="Use the order-status tool before discussing an order.",
+    instructions="Use the order-status tool before discussing an order.",
     tools=[get_order_status],
-    callback_handler=None,
 )
 
 print(agent("Give Riley a concise status update for ORD-123."))

@@ -1,12 +1,14 @@
 """Lesson 8: serve the support agent and static browser client."""
 
 from contextlib import asynccontextmanager
+from hashlib import sha256
+import json
 import logging
 from pathlib import Path
 from typing import Annotated
 
 import uvicorn
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -20,6 +22,7 @@ CONFIG = RuntimeConfig.from_environment()
 SESSION_DIR = CONFIG.session_dir
 PERSIST_SESSIONS = CONFIG.persist_sessions
 HEALTH = ServiceHealth()
+MAX_PROMPT_CHARS = 4_000
 
 
 @asynccontextmanager
@@ -52,6 +55,51 @@ def get_or_create_chat(chat_id: str) -> Chat:
     return session
 
 
+def agentcore_chat_id(runtime_session_id: str | None) -> str:
+    """Map AgentCore's session header to a safe, stable local chat key."""
+
+    if runtime_session_id is None:
+        return "agentcore-local"
+    digest = sha256(runtime_session_id.encode("utf-8")).hexdigest()
+    return f"agentcore-{digest[:48]}"
+
+
+def decode_invocation_payload(body: bytes) -> str:
+    """Accept AgentCore's raw payload and a convenient local JSON form."""
+
+    if not body:
+        raise ValueError("The invocation payload must not be empty.")
+    try:
+        text = body.decode("utf-8").strip()
+    except UnicodeDecodeError as error:
+        raise ValueError("The invocation payload must be valid UTF-8.") from error
+    if not text:
+        raise ValueError("The invocation payload must not be empty.")
+
+    def validate_prompt(value: str) -> str:
+        prompt = value.strip()
+        if not prompt:
+            raise ValueError("The invocation prompt must not be empty.")
+        if len(prompt) > MAX_PROMPT_CHARS:
+            raise ValueError(
+                f"The invocation prompt must be at most {MAX_PROMPT_CHARS} characters."
+            )
+        return prompt
+
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return validate_prompt(text)
+
+    if isinstance(payload, str):
+        return validate_prompt(payload)
+    if isinstance(payload, dict):
+        for key in ("prompt", "message", "inputText"):
+            if isinstance(value := payload.get(key), str):
+                return validate_prompt(value)
+    raise ValueError("Use a raw prompt or a JSON object with prompt, message, or inputText.")
+
+
 @app.get("/health")
 def health() -> JSONResponse:
     status, body = HEALTH.liveness()
@@ -62,6 +110,31 @@ def health() -> JSONResponse:
 def ready() -> JSONResponse:
     status, body = HEALTH.readiness()
     return JSONResponse(body, status_code=status)
+
+
+@app.get("/ping")
+def ping() -> dict[str, str]:
+    """AgentCore Runtime health contract."""
+
+    return {"status": "Healthy"}
+
+
+@app.post("/invocations")
+async def invocations(
+    request: Request,
+    runtime_session_id: Annotated[
+        str | None,
+        Header(alias="X-Amzn-Bedrock-AgentCore-Runtime-Session-Id"),
+    ] = None,
+) -> dict[str, object]:
+    """AgentCore Runtime invocation contract over the same support agent."""
+
+    try:
+        prompt = decode_invocation_payload(await request.body())
+        reply = get_or_create_chat(agentcore_chat_id(runtime_session_id)).send(prompt)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    return {"text": reply["text"], "ui": reply["ui"]}
 
 
 @app.post("/api/chat", response_model=None)

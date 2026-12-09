@@ -1,18 +1,19 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-#[cfg(feature = "bedrock")]
-use strands::models::bedrock::BedrockModel;
 use strands::{ToolError, tool};
 
 pub mod application;
+pub mod assembly;
 pub mod production;
 
 pub const CUSTOMER_NAME: &str = "Riley";
 pub const ORDER_ID: &str = "ORD-123";
 pub const SYSTEM_PROMPT: &str = "You are a concise support-triage assistant. \
 Use available tools instead of guessing order details. Explain the next action clearly.";
-pub const AWS_HELP: &str = "This example calls Amazon Bedrock. Configure AWS \
-credentials, model access, and optionally AWS_REGION and MODEL_ID.";
+pub const MODEL_HELP: &str = "Choose a provider with MODEL_PROVIDER=bedrock|anthropic|openai|openrouter|ollama, \
+set MODEL_ID when you want to override its default, and provide that provider's credentials. \
+Use MODEL_BASE_URL for OpenAI-compatible or Anthropic-compatible endpoints. \
+The matching Cargo feature must be enabled: bedrock, anthropic, or openai.";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct OrderRecord {
@@ -37,21 +38,6 @@ pub struct SupportCase {
     pub order_id: String,
     pub status: String,
     pub reason: String,
-}
-
-/// Build the workshop's Amazon Bedrock model.
-#[cfg(feature = "bedrock")]
-pub fn bedrock_model() -> BedrockModel {
-    let model_id = std::env::var("MODEL_ID")
-        .or_else(|_| std::env::var("BEDROCK_MODEL_ID"))
-        .unwrap_or_else(|_| "global.anthropic.claude-sonnet-4-6".to_owned());
-
-    BedrockModel::builder()
-        .model_id(model_id)
-        .max_tokens(1024)
-        .temperature(0.2)
-        .maybe_region(std::env::var("AWS_REGION").ok())
-        .build()
 }
 
 /// Normalize friendly inputs such as `ord 123` to `ORD-123`.

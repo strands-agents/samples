@@ -23,7 +23,7 @@ COPY web ./web
 RUN mkdir -p /app/.workshop-sessions \
   && chown -R node:node /app/.workshop-sessions
 
-EXPOSE 8000
+EXPOSE 8000 8080
 USER node
 
 CMD ["npm", "run", "start:prod"]
