@@ -402,6 +402,7 @@ pub async fn create_workshop_agent(options: WorkshopAgentOptions) -> strands::Re
 
     match implementation {
         Implementation::Harness => {
+            // workshop-region harness-assembly:start
             let model = match model {
                 Some(model) => model,
                 None => settings
@@ -424,9 +425,12 @@ pub async fn create_workshop_agent(options: WorkshopAgentOptions) -> strands::Re
                 session_manager,
                 ..Default::default()
             };
-            create_harness(harness_options).await
+            let agent = create_harness(harness_options).await?;
+            // workshop-region harness-assembly:end
+            Ok(agent)
         }
         Implementation::Sdk => {
+            // workshop-region sdk-assembly:start
             let model = match model {
                 Some(model) => model,
                 None => settings
@@ -434,7 +438,7 @@ pub async fn create_workshop_agent(options: WorkshopAgentOptions) -> strands::Re
                     .expect("settings exist when no model override is provided")
                     .sdk_model()?,
             };
-            Agent::new(AgentConfig {
+            let agent = Agent::new(AgentConfig {
                 model: Some(model),
                 system_prompt: Some(instructions.into()),
                 tools,
@@ -442,7 +446,9 @@ pub async fn create_workshop_agent(options: WorkshopAgentOptions) -> strands::Re
                 printer: Some(false),
                 session_manager,
                 ..Default::default()
-            })
+            })?;
+            // workshop-region sdk-assembly:end
+            Ok(agent)
         }
     }
 }

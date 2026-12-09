@@ -489,6 +489,76 @@ test('validates workshop family language mappings and sample metadata', async (t
   assert.match(result.stderr, /must declare family agent-application/)
 })
 
+test('publishes validated workshop implementation source regions', async (t) => {
+  const root = await createFixture(t, {
+    description: 'A complete workshop',
+  })
+  await addSource(root, SAMPLE_ID, '01_first_agent.py')
+  await writeFile(
+    path.join(root, SAMPLE_ID, 'agent_factory.py'),
+    [
+      'def build_agent():',
+      '    # workshop-region harness-assembly:start',
+      '    return create_harness()',
+      '    # workshop-region harness-assembly:end',
+      '',
+      '# workshop-region sdk-assembly:start',
+      'agent = Agent()',
+      '# workshop-region sdk-assembly:end',
+      '',
+    ].join('\n')
+  )
+  const family = {
+    kind: 'workshop',
+    title: 'Build an Agent Application',
+    description: 'Build an agent.',
+    level: 'beginner',
+    durationMinutes: 60,
+    defaultImplementation: 'harness',
+    implementationSources: {
+      python: {
+        harness: {
+          path: 'agent_factory.py',
+          region: 'harness-assembly',
+        },
+        sdk: {
+          path: 'agent_factory.py',
+          region: 'sdk-assembly',
+        },
+      },
+    },
+    lessons: [
+      {
+        id: 'first-agent',
+        title: 'Create your first agent',
+        description: 'Configure and invoke a minimal agent.',
+        ...LESSON_NARRATIVE,
+        checkpoint: 'The agent responds using its system prompt.',
+        implementation: 'assembly',
+        sources: {
+          python: {
+            path: '01_first_agent.py',
+            run: 'python 01_first_agent.py',
+          },
+        },
+      },
+    ],
+    samples: { python: SAMPLE_ID },
+  }
+
+  await writeWorkshopCatalog(root, family)
+  let result = runGenerator(root)
+  assert.equal(result.status, 0, result.stderr)
+  const manifest = JSON.parse(await readFile(path.join(root, 'samples.json'), 'utf8'))
+  assert.deepEqual(manifest.families['agent-application'].implementationSources, family.implementationSources)
+
+  family.implementationSources.python.sdk.region = 'missing-region'
+  await writeWorkshopCatalog(root, family)
+  result = runGenerator(root)
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /exactly one workshop-region missing-region:start/)
+})
+
 test('rejects unsupported family kinds', async (t) => {
   const root = await createFixture(t, {
     description: 'A complete workshop',

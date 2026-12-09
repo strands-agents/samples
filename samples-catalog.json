@@ -9,6 +9,38 @@
       "level": "beginner",
       "durationMinutes": 420,
       "defaultImplementation": "harness",
+      "implementationSources": {
+        "python": {
+          "harness": {
+            "path": "agent_factory.py",
+            "region": "harness-assembly"
+          },
+          "sdk": {
+            "path": "agent_factory.py",
+            "region": "sdk-assembly"
+          }
+        },
+        "typescript": {
+          "harness": {
+            "path": "src/agent-factory.ts",
+            "region": "harness-assembly"
+          },
+          "sdk": {
+            "path": "src/agent-factory.ts",
+            "region": "sdk-assembly"
+          }
+        },
+        "rust": {
+          "harness": {
+            "path": "src/assembly.rs",
+            "region": "harness-assembly"
+          },
+          "sdk": {
+            "path": "src/assembly.rs",
+            "region": "sdk-assembly"
+          }
+        }
+      },
       "sections": [
         {
           "id": "learn",

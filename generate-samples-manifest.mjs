@@ -27,12 +27,15 @@ const FAMILY_METADATA_KEYS = new Set([
   'level',
   'durationMinutes',
   'defaultImplementation',
+  'implementationSources',
   'sections',
   'lessons',
   'samples',
 ])
 const WORKSHOP_LEVELS = new Set(['beginner', 'intermediate', 'advanced'])
 const WORKSHOP_IMPLEMENTATIONS = new Set(['assembly', 'sdk-extension', 'application'])
+const WORKSHOP_IMPLEMENTATION_SOURCE_KEYS = new Set(['harness', 'sdk'])
+const WORKSHOP_IMPLEMENTATION_VARIANT_KEYS = new Set(['path', 'region'])
 const WORKSHOP_SECTION_STATUSES = new Set(['available', 'planned'])
 const WORKSHOP_SECTION_KEYS = new Set([
   'id',
@@ -344,6 +347,31 @@ function validateSafeRelativePath(value, label) {
   return value
 }
 
+function validateWorkshopRegion(sourceFile, region, label) {
+  assertNonEmptyString(region, label)
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(region)) {
+    throw new Error(`${label} must be a lowercase slug`)
+  }
+
+  const source = readFileSync(sourceFile, 'utf8')
+  const markers = source
+    .split(/\r?\n/)
+    .map((line, index) => ({ line: line.trim(), number: index + 1 }))
+    .filter(({ line }) => line.includes(`workshop-region ${region}:`))
+  const starts = markers.filter(({ line }) => /:start$/.test(line))
+  const ends = markers.filter(({ line }) => /:end$/.test(line))
+  if (starts.length !== 1 || ends.length !== 1) {
+    throw new Error(
+      `${label} must have exactly one workshop-region ${region}:start and one workshop-region ${region}:end marker`
+    )
+  }
+  if (starts[0].number >= ends[0].number) {
+    throw new Error(`${label} end marker must follow its start marker`)
+  }
+
+  return region
+}
+
 function readCatalog() {
   if (!existsSync(CATALOG_PATH)) {
     throw new Error('samples-catalog.json is required to define website collections')
@@ -508,6 +536,57 @@ function validateCatalog(catalog, discoveredSamples) {
     }
     const familyLanguages = Object.keys(familySamples)
 
+    let implementationSources
+    if (family.implementationSources !== undefined) {
+      assertObject(family.implementationSources, `${label}.implementationSources`)
+      assertOnlyKeys(
+        family.implementationSources,
+        new Set(familyLanguages),
+        `${label}.implementationSources`
+      )
+      implementationSources = {}
+      for (const language of familyLanguages) {
+        if (!Object.hasOwn(family.implementationSources, language)) {
+          throw new Error(`${label}.implementationSources is missing mapped language: ${language}`)
+        }
+        const languageSources = family.implementationSources[language]
+        const languageLabel = `${label}.implementationSources.${language}`
+        assertObject(languageSources, languageLabel)
+        assertOnlyKeys(languageSources, WORKSHOP_IMPLEMENTATION_SOURCE_KEYS, languageLabel)
+
+        const variants = {}
+        for (const variant of WORKSHOP_IMPLEMENTATION_SOURCE_KEYS) {
+          if (!Object.hasOwn(languageSources, variant)) {
+            throw new Error(`${languageLabel} is missing variant: ${variant}`)
+          }
+          const source = languageSources[variant]
+          const sourceLabel = `${languageLabel}.${variant}`
+          assertObject(source, sourceLabel)
+          assertOnlyKeys(source, WORKSHOP_IMPLEMENTATION_VARIANT_KEYS, sourceLabel)
+          const sourcePath = validateSafeRelativePath(source.path, `${sourceLabel}.path`)
+
+          const sampleRoot = path.resolve(ROOT, familySamples[language])
+          const sourceFile = path.resolve(sampleRoot, sourcePath)
+          if (!sourceFile.startsWith(`${sampleRoot}${path.sep}`)) {
+            throw new Error(`${sourceLabel}.path must stay within ${familySamples[language]}`)
+          }
+          if (!existsSync(sourceFile) || !statSync(sourceFile).isFile()) {
+            throw new Error(
+              `${sourceLabel}.path does not reference a file in ${familySamples[language]}: ${sourcePath}`
+            )
+          }
+          variants[variant] = {
+            path: sourcePath,
+            region: validateWorkshopRegion(sourceFile, source.region, `${sourceLabel}.region`),
+          }
+        }
+        if (variants.harness.region === variants.sdk.region && variants.harness.path === variants.sdk.path) {
+          throw new Error(`${languageLabel} harness and sdk variants must reference distinct source regions`)
+        }
+        implementationSources[language] = variants
+      }
+    }
+
     if (!Array.isArray(family.lessons) || family.lessons.length === 0) {
       throw new Error(`${label}.lessons must be a non-empty array`)
     }
@@ -644,6 +723,7 @@ function validateCatalog(catalog, discoveredSamples) {
       level: family.level,
       durationMinutes: family.durationMinutes,
       defaultImplementation: family.defaultImplementation,
+      ...(implementationSources ? { implementationSources } : {}),
       ...(sections.length > 0 ? { sections } : {}),
       lessons,
       samples: familySamples,

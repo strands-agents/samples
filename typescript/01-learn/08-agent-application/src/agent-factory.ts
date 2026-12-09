@@ -177,6 +177,7 @@ export async function createWorkshopAgent(
   const contextManager = agentOptions.contextManager ?? "auto";
   const backgroundTasks = agentOptions.backgroundTasks ?? false;
 
+  // workshop-region harness-assembly:start
   if (workshopImplementation() === "harness") {
     return createHarness({
       ...agentOptions,
@@ -192,7 +193,9 @@ export async function createWorkshopAgent(
       backgroundTasks,
     });
   }
+  // workshop-region harness-assembly:end
 
+  // workshop-region sdk-assembly:start
   return new Agent({
     ...agentOptions,
     model: model ?? createWorkshopModel(settings, maxTokens),
@@ -201,4 +204,5 @@ export async function createWorkshopAgent(
     contextManager,
     backgroundTasks,
   });
+  // workshop-region sdk-assembly:end
 }

@@ -223,6 +223,7 @@ def build_agent(
     agent_kwargs.setdefault("callback_handler", None)
     selected_tools = list(tools or [])
 
+    # workshop-region harness-assembly:start
     if implementation == "harness":
         if model is None:
             assert settings is not None
@@ -249,7 +250,9 @@ def build_agent(
             builtin_plugins=[],
             **agent_kwargs,
         )
+    # workshop-region harness-assembly:end
 
+    # workshop-region sdk-assembly:start
     resolved_model = model if model is not None else build_sdk_model(settings)
     return Agent(
         model=resolved_model,
@@ -258,3 +261,4 @@ def build_agent(
         context_manager=context_manager,
         **agent_kwargs,
     )
+    # workshop-region sdk-assembly:end
