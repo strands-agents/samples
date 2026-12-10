@@ -84,7 +84,8 @@
       "description": "Take Strands applications from local development to production.",
       "samples": [
         "python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration",
-        "typescript/02-deploy/02-nextjs-vercel-adapter"
+        "typescript/02-deploy/02-nextjs-vercel-adapter",
+        "python/03-integrate/tools/floo"
       ]
     },
     {
@@ -647,6 +648,32 @@
       "path": "python/03-integrate/tools/exa",
       "url": "https://github.com/strands-agents/samples/tree/main/python/03-integrate/tools/exa",
       "slug": "python/tools/exa"
+    },
+    {
+      "id": "python/03-integrate/tools/floo",
+      "language": "python",
+      "category": "integrate",
+      "categoryLabel": "Integrate",
+      "title": "Ship and Run Apps with Floo MCP",
+      "description": "A Strands agent that connects to Floo's remote MCP server to build and run production web apps: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP.",
+      "tags": [],
+      "path": "python/03-integrate/tools/floo",
+      "url": "https://github.com/strands-agents/samples/tree/main/python/03-integrate/tools/floo",
+      "slug": "python/tools/floo",
+      "docs": [
+        {
+          "label": "Floo MCP guide",
+          "url": "https://getfloo.com/docs/guides/mcp"
+        },
+        {
+          "label": "MCP tools",
+          "url": "https://strandsagents.com/latest/documentation/docs/user-guide/concepts/tools/mcp-tools/"
+        },
+        {
+          "label": "Strands Agents documentation",
+          "url": "https://strandsagents.com/"
+        }
+      ]
     },
     {
       "id": "python/03-integrate/tools/nova-act",

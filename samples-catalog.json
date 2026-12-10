@@ -16,7 +16,8 @@
       "description": "Take Strands applications from local development to production.",
       "samples": [
         "python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration",
-        "typescript/02-deploy/02-nextjs-vercel-adapter"
+        "typescript/02-deploy/02-nextjs-vercel-adapter",
+        "python/03-integrate/tools/floo"
       ]
     },
     {
@@ -72,6 +73,23 @@
         {
           "label": "Deploy to Amazon Bedrock AgentCore",
           "url": "https://strandsagents.com/latest/documentation/docs/user-guide/deploy/deploy_to_bedrock_agentcore/"
+        }
+      ]
+    },
+    "python/03-integrate/tools/floo": {
+      "title": "Ship and Run Apps with Floo MCP",
+      "docs": [
+        {
+          "label": "Floo MCP guide",
+          "url": "https://getfloo.com/docs/guides/mcp"
+        },
+        {
+          "label": "MCP tools",
+          "url": "https://strandsagents.com/latest/documentation/docs/user-guide/concepts/tools/mcp-tools/"
+        },
+        {
+          "label": "Strands Agents documentation",
+          "url": "https://strandsagents.com/"
         }
       ]
     },
