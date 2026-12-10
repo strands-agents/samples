@@ -13,7 +13,7 @@ use strands_rust_agent_application::production::{
 };
 use strands_rust_agent_application::{
     CreateSupportCase, LookupOrder, ORDER_ID, OrderRecord, SYSTEM_PROMPT, SupportCase,
-    TriageSummary, create_support_case, lookup_order, normalize_order_id,
+    TriageSummary, checkpoint_summary, create_support_case, lookup_order, normalize_order_id,
 };
 
 #[test]
@@ -21,6 +21,7 @@ fn docker_image_includes_every_advertised_runtime_provider() {
     let dockerfile = include_str!("../Dockerfile");
 
     assert!(dockerfile.contains("--features bedrock,anthropic,openai"));
+    assert!(dockerfile.contains("EXPOSE 8000 8080"));
 }
 
 #[tokio::test]
@@ -42,6 +43,10 @@ async fn typed_tool_returns_the_known_order() {
     assert_eq!(LookupOrder.name(), "lookup_order");
     assert!(LookupOrder.tool_spec().input_schema.is_some());
     assert_eq!(normalize_order_id(" ORD_123 "), ORDER_ID);
+    assert_eq!(
+        checkpoint_summary(ORDER_ID).await.unwrap(),
+        "ORD-123 is in transit and is expected Friday."
+    );
 }
 
 #[tokio::test]

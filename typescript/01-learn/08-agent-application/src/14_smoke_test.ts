@@ -15,6 +15,10 @@ const chatReplySchema = z.object({
   ui: componentList,
 });
 
+const agentCorePingSchema = z.object({
+  status: z.literal("Healthy"),
+});
+
 export async function runSmokeChecks(
   baseUrl: string,
   request: typeof fetch = fetch,
@@ -30,6 +34,16 @@ export async function runSmokeChecks(
     });
     checks.push({ path, ok: response.ok, status: response.status });
   }
+
+  const pingResponse = await request(`${origin}/ping`, {
+    signal: AbortSignal.timeout(5_000),
+  });
+  const pingPayload: unknown = await pingResponse.json().catch(() => undefined);
+  checks.push({
+    path: "/ping",
+    ok: pingResponse.ok && agentCorePingSchema.safeParse(pingPayload).success,
+    status: pingResponse.status,
+  });
 
   const chatResponse = await request(`${origin}/api/chat`, {
     method: "POST",

@@ -133,8 +133,8 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@1.96.0
 
-      - name: Test the offline workshop
-        run: cargo test --locked
+      - name: Test the workshop across advertised features
+        run: cargo test --locked --all-targets --features bedrock,anthropic,openai,mcp
 
       - name: Check every workshop target
-        run: cargo check --locked --all-targets --features bedrock,mcp
+        run: cargo check --locked --all-targets --features bedrock,anthropic,openai,mcp

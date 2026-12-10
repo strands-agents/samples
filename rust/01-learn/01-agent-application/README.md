@@ -77,6 +77,7 @@ deployment platform.
 
 - Rust 1.96 or newer
 - Credentials for the model provider used by live lessons
+- Docker for lesson 11
 
 The default profile is Amazon Bedrock with
 `global.anthropic.claude-opus-5-5`, matching the Rust Harness default. Select
@@ -191,9 +192,10 @@ make its runtime contract explicit before traffic reaches it.
 
 Start lesson 8 or 10 in another terminal before lesson 14. The smoke test sends
 one model-backed chat request, so the server needs working provider credentials
-and model access. Set `BASE_URL` when the server is not at
-`http://127.0.0.1:8000`, and set `SMOKE_TIMEOUT_SECONDS` from 1 to 120 when the
-default 30-second bound does not fit the deployment. For a local container:
+and model access. Set `BASE_URL` to an HTTP or HTTPS deployment URL when the
+server is not at `http://127.0.0.1:8000`, and set `SMOKE_TIMEOUT_SECONDS` from
+1 to 120 when the default 30-second bound does not fit the deployment. For a
+local container:
 
 ```bash
 docker run --rm -p 127.0.0.1:8000:8000 \

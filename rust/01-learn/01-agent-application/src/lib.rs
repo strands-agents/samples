@@ -72,6 +72,15 @@ pub async fn lookup_order(
     })
 }
 
+/// Build the stable workshop checkpoint from trusted order data.
+pub async fn checkpoint_summary(order_id: &str) -> Result<String, ToolError> {
+    let order = lookup_order(order_id.to_owned()).await?;
+    Ok(format!(
+        "{} is {} and is expected {}.",
+        order.order_id, order.status, order.expected_delivery
+    ))
+}
+
 #[tool(description = "Escalate a known order to a human support queue.")]
 pub async fn create_support_case(
     /// Customer-facing order ID, for example ORD-123.

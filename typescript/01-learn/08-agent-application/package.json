@@ -18,7 +18,7 @@
     "lesson:8": "tsx src/server.ts",
     "lesson:9": "tsx src/09_handle_ui_actions.ts",
     "lesson:10": "tsx src/10_persist_conversations.ts",
-    "lesson:11": "node -e \"console.log('Run: docker build -t strands-support-typescript .')\"",
+    "lesson:11": "docker build -t strands-support-typescript .",
     "lesson:12": "tsx src/12_configure_runtime.ts",
     "lesson:13": "tsx src/13_health_and_readiness.ts",
     "lesson:14": "tsx src/14_smoke_test.ts",

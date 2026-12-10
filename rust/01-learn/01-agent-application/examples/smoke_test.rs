@@ -1,8 +1,7 @@
 use std::time::Duration;
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpStream;
-use tokio::time::timeout;
+use reqwest::header::CONTENT_TYPE;
+use reqwest::{Client, Method, Url};
 
 use strands_rust_agent_application::production::{
     validate_agentcore_ping_response, validate_chat_response, validate_health_response,
@@ -17,26 +16,24 @@ struct HttpResponse {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let base_url = std::env::var("BASE_URL").unwrap_or_else(|_| "http://127.0.0.1:8000".to_owned());
-    let authority = base_url
-        .strip_prefix("http://")
-        .ok_or("BASE_URL must use http:// for this dependency-free smoke test")?
-        .trim_end_matches('/');
     let timeout_seconds = std::env::var("SMOKE_TIMEOUT_SECONDS")
         .ok()
         .and_then(|value| value.parse::<u64>().ok())
         .filter(|seconds| (1..=120).contains(seconds))
         .unwrap_or(30);
-    let request_timeout = Duration::from_secs(timeout_seconds);
+    let client = Client::builder()
+        .timeout(Duration::from_secs(timeout_seconds))
+        .build()?;
 
-    let health = request(authority, "GET", "/health", None, &[], request_timeout).await?;
+    let health = request(&client, &base_url, Method::GET, "/health", None, &[]).await?;
     validate_health_response(&health.status_line, &health.body)?;
     println!("passed: GET {base_url}/health");
 
-    let readiness = request(authority, "GET", "/ready", None, &[], request_timeout).await?;
+    let readiness = request(&client, &base_url, Method::GET, "/ready", None, &[]).await?;
     validate_readiness_response(&readiness.status_line, &readiness.body)?;
     println!("passed: GET {base_url}/ready");
 
-    let ping = request(authority, "GET", "/ping", None, &[], request_timeout).await?;
+    let ping = request(&client, &base_url, Method::GET, "/ping", None, &[]).await?;
     validate_agentcore_ping_response(&ping.status_line, &ping.body)?;
     println!("passed: GET {base_url}/ping returned the AgentCore health contract");
 
@@ -46,12 +43,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     })
     .to_string();
     let chat = request(
-        authority,
-        "POST",
+        &client,
+        &base_url,
+        Method::POST,
         "/api/chat",
         Some(&chat_body),
         &[],
-        request_timeout,
     )
     .await?;
     validate_chat_response(&chat.status_line, &chat.body)?;
@@ -66,12 +63,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "agentcore-release-smoke-00000000000000000001",
     )];
     let invocation = request(
-        authority,
-        "POST",
+        &client,
+        &base_url,
+        Method::POST,
         "/invocations",
         Some(&invocation_body),
         &agentcore_headers,
-        request_timeout,
     )
     .await?;
     validate_chat_response(&invocation.status_line, &invocation.body)?;
@@ -83,56 +80,74 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn request(
-    authority: &str,
-    method: &str,
-    path: &str,
-    body: Option<&str>,
-    headers: &[(&str, &str)],
-    request_timeout: Duration,
-) -> Result<HttpResponse, Box<dyn std::error::Error>> {
-    timeout(
-        request_timeout,
-        request_inner(authority, method, path, body, headers),
-    )
-    .await
-    .map_err(|_| format!("{method} {path} exceeded {request_timeout:?}"))?
-}
-
-async fn request_inner(
-    authority: &str,
-    method: &str,
+    client: &Client,
+    base_url: &str,
+    method: Method,
     path: &str,
     body: Option<&str>,
     headers: &[(&str, &str)],
 ) -> Result<HttpResponse, Box<dyn std::error::Error>> {
-    let body = body.unwrap_or_default();
-    let mut request = format!(
-        "{method} {path} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\nContent-Length: {}\r\n",
-        body.len()
-    );
-    if !body.is_empty() {
-        request.push_str("Content-Type: application/json\r\n");
+    let mut request = client.request(method, endpoint(base_url, path)?);
+    if let Some(body) = body {
+        request = request
+            .header(CONTENT_TYPE, "application/json")
+            .body(body.to_owned());
     }
     for (name, value) in headers {
-        request.push_str(name);
-        request.push_str(": ");
-        request.push_str(value);
-        request.push_str("\r\n");
+        request = request.header(*name, *value);
     }
-    request.push_str("\r\n");
-    request.push_str(body);
+    let response = request.send().await?;
+    let status_line = format!("HTTP/1.1 {}", response.status());
+    let body = response.text().await?;
+    Ok(HttpResponse { status_line, body })
+}
 
-    let mut stream = TcpStream::connect(authority).await?;
-    stream.write_all(request.as_bytes()).await?;
-    let mut response = String::new();
-    stream.read_to_string(&mut response).await?;
+fn endpoint(base_url: &str, path: &str) -> Result<Url, Box<dyn std::error::Error>> {
+    let mut base = Url::parse(base_url)?;
+    if !matches!(base.scheme(), "http" | "https") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "BASE_URL must use http:// or https://",
+        )
+        .into());
+    }
+    if base.query().is_some() || base.fragment().is_some() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "BASE_URL must not include a query string or fragment",
+        )
+        .into());
+    }
+    if !base.path().ends_with('/') {
+        let path = format!("{}/", base.path());
+        base.set_path(&path);
+    }
+    Ok(base.join(path.trim_start_matches('/'))?)
+}
 
-    let (headers, body) = response
-        .split_once("\r\n\r\n")
-        .ok_or("response did not contain an HTTP header boundary")?;
-    let status_line = headers.lines().next().ok_or("response was empty")?;
-    Ok(HttpResponse {
-        status_line: status_line.to_owned(),
-        body: body.to_owned(),
-    })
+#[cfg(test)]
+mod tests {
+    use super::endpoint;
+
+    #[test]
+    fn builds_http_and_https_endpoints() {
+        assert_eq!(
+            endpoint("http://127.0.0.1:8000", "/health")
+                .unwrap()
+                .as_str(),
+            "http://127.0.0.1:8000/health"
+        );
+        assert_eq!(
+            endpoint("https://support.example.com/runtime", "/ready")
+                .unwrap()
+                .as_str(),
+            "https://support.example.com/runtime/ready"
+        );
+    }
+
+    #[test]
+    fn rejects_unsupported_or_ambiguous_base_urls() {
+        assert!(endpoint("ftp://support.example.com", "/health").is_err());
+        assert!(endpoint("https://support.example.com?stage=test", "/health").is_err());
+    }
 }

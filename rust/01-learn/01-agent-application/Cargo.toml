@@ -16,6 +16,7 @@ openai = ["live-model", "strands/openai", "strands-harness/openai"]
 [dependencies]
 axum = "0.8"
 futures = "0.3"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
 rmcp = { version = "3.9", default-features = false, features = ["server", "transport-io"], optional = true }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }

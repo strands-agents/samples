@@ -130,7 +130,7 @@ print(response)
 ### <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" width="24" height="24" alt="TypeScript"/> TypeScript
 
 **Prerequisites:**
-- Node.js 18 or higher
+- Node.js 22 or higher
 - npm or yarn package manager
 
 **Install:**

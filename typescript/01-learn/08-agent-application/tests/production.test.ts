@@ -117,6 +117,9 @@ test("smoke checks validate probes and the chat response contract", async () => 
         ui: [],
       });
     }
+    if (url.endsWith("/ping")) {
+      return Response.json({ status: "Healthy" });
+    }
     return new Response(null, { status: 200 });
   };
 
@@ -128,20 +131,54 @@ test("smoke checks validate probes and the chat response contract", async () => 
   assert.deepEqual(requests, [
     { url: "http://127.0.0.1:8000/health", method: "GET" },
     { url: "http://127.0.0.1:8000/ready", method: "GET" },
+    { url: "http://127.0.0.1:8000/ping", method: "GET" },
     { url: "http://127.0.0.1:8000/api/chat", method: "POST" },
   ]);
   assert.deepEqual(checks, [
     { path: "/health", ok: true, status: 200 },
     { path: "/ready", ok: true, status: 200 },
+    { path: "/ping", ok: true, status: 200 },
     { path: "/api/chat", ok: true, status: 200 },
   ]);
 });
 
+test("smoke checks reject a malformed AgentCore health response", async () => {
+  const request = async (input: string | URL | Request) => {
+    const url = String(input);
+    if (url.endsWith("/ping")) {
+      return Response.json({ status: "starting" });
+    }
+    if (url.endsWith("/api/chat")) {
+      return Response.json({
+        text: "ORD-123 is in transit.",
+        ui: [],
+      });
+    }
+    return new Response(null, { status: 200 });
+  };
+
+  const checks = await runSmokeChecks(
+    "http://127.0.0.1:8000",
+    request as typeof fetch,
+  );
+
+  assert.deepEqual(checks.find(({ path }) => path === "/ping"), {
+    path: "/ping",
+    ok: false,
+    status: 200,
+  });
+});
+
 test("smoke checks reject a malformed chat response", async () => {
   const request = async (input: string | URL | Request) => {
-    return String(input).endsWith("/api/chat")
-      ? Response.json({ text: "Missing the UI field." })
-      : new Response(null, { status: 200 });
+    const url = String(input);
+    if (url.endsWith("/api/chat")) {
+      return Response.json({ text: "Missing the UI field." });
+    }
+    if (url.endsWith("/ping")) {
+      return Response.json({ status: "Healthy" });
+    }
+    return new Response(null, { status: 200 });
   };
 
   const checks = await runSmokeChecks(

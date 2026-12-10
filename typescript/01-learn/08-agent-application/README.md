@@ -69,7 +69,7 @@ concepts that each later lesson teaches.
 
 ```bash
 cd typescript/01-learn/08-agent-application
-npm install
+npm ci
 ```
 
 Live model lessons use Amazon Bedrock and

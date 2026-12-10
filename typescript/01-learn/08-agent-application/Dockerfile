@@ -26,4 +26,7 @@ RUN mkdir -p /app/.workshop-sessions \
 EXPOSE 8000 8080
 USER node
 
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || '8000') + '/health').then(async (response) => { const body = await response.json(); if (!response.ok || body.status !== 'ok') process.exit(1); }).catch(() => process.exit(1))"
+
 CMD ["npm", "run", "start:prod"]
