@@ -30,8 +30,8 @@
     ◆ <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-cli">CLI</a>
     ◆ <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-mcp">MCP Server</a>
     <br>
-    Harness (<a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-ts">TypeScript</a>)
-    ◆ SDK (<a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-ts">TypeScript</a>)
+    Harness (<a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-ts">TypeScript</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/harness-rs">Rust</a>)
+    ◆ SDK (<a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-py">Python</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-ts">TypeScript</a>, <a href="https://github.com/strands-agents/harness-sdk/tree/main/strands-rs">Rust</a>)
     ◆ <a href="https://github.com/strands-agents/box">Box</a>
     ◆ <a href="https://github.com/strands-agents/shell">Shell</a>
     ◆ <a href="https://github.com/strands-agents/evals">Evals</a>
@@ -130,7 +130,7 @@ print(response)
 ### <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" width="24" height="24" alt="TypeScript"/> TypeScript
 
 **Prerequisites:**
-- Node.js 18 or higher
+- Node.js 22 or higher
 - npm or yarn package manager
 
 **Install:**
@@ -160,9 +160,21 @@ main();
 </tr>
 </table>
 
+## Build a Support Agent, End to End
+
+Build the same support application in Python, TypeScript, or Rust across 25
+lessons: Learn, Integrate, Deploy, Operate, and Extend. Each path starts with
+Strands Harness and shows direct Strands Harness SDK construction where agent
+assembly differs.
+
+- [Start in Python](./python/01-learn/21-agent-application/)
+- [Start in TypeScript](./typescript/01-learn/08-agent-application/)
+- [Start in Rust](./rust/01-learn/01-agent-application/)
+
 ### Model Provider Setup
 
-Follow the instructions [here](https://strandsagents.com/docs/user-guide/sdk/model-providers/) to configure your model provider and model access.
+Follow the [model provider guide](https://strandsagents.com/docs/user-guide/sdk/model-providers/)
+to configure credentials and model access.
 
 ## Explore the Repository
 
@@ -181,6 +193,10 @@ Follow the instructions [here](https://strandsagents.com/docs/user-guide/sdk/mod
 
 - **[01-learn](./typescript/01-learn/)** - SDK tutorials for the TypeScript SDK
 - **[02-deploy](./typescript/02-deploy/)** - Deployment patterns for AgentCore
+
+### Rust Samples
+
+- **[01-learn](./rust/01-learn/)** - Rust SDK tutorials and the cross-language Build a Support Agent, End to End workshop
 
 ## Contributing ❤️
 

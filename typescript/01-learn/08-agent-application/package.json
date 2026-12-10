@@ -1,0 +1,61 @@
+{
+  "name": "strands-build-an-agent-application-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Progressive cross-language workshop for building a complete Strands agent application",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lesson:1": "tsx src/01_first_agent.ts",
+    "lesson:2": "tsx src/02_add_a_tool.ts",
+    "lesson:3": "tsx src/03_structured_output.ts",
+    "lesson:4": "tsx src/04_stream_responses.ts",
+    "lesson:5": "tsx src/05_test_your_agent.ts",
+    "lesson:6": "tsx src/06_define_ui_contract.ts",
+    "lesson:7": "tsx src/07_render_agent_ui.ts",
+    "lesson:8": "tsx src/server.ts",
+    "lesson:9": "tsx src/09_handle_ui_actions.ts",
+    "lesson:10": "tsx src/10_persist_conversations.ts",
+    "lesson:11": "docker build -t strands-support-typescript .",
+    "lesson:12": "tsx src/12_configure_runtime.ts",
+    "lesson:13": "tsx src/13_health_and_readiness.ts",
+    "lesson:14": "tsx src/14_smoke_test.ts",
+    "lesson:15": "tsx src/15_release_safety.ts",
+    "lesson:16": "tsx src/16_observe_lifecycle.ts",
+    "lesson:17": "tsx src/17_emit_metrics.ts",
+    "lesson:18": "tsx src/18_handle_failures.ts",
+    "lesson:19": "tsx src/19_require_approval.ts",
+    "lesson:20": "tsx src/20_authorize_tools.ts",
+    "lesson:21": "tsx src/21_connect_mcp.ts",
+    "lesson:22": "tsx src/22_long_term_memory.ts",
+    "lesson:23": "tsx src/23_manage_context.ts",
+    "lesson:24": "tsx src/24_route_models.ts",
+    "lesson:25": "tsx src/25_optimize_tradeoffs.ts",
+    "start": "tsx src/server.ts",
+    "start:prod": "node dist/server.js",
+    "build": "tsc --noEmit",
+    "compile": "tsc -p tsconfig.build.json",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "npm run build && npm run compile && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.4.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@strands-agents/harness": "0.7.0",
+    "@strands-agents/sdk": "1.28.0",
+    "express": "5.3.0",
+    "openai": "6.45.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.19.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1"
+  }
+}

@@ -2,8 +2,9 @@
 // repo so downstream consumers (e.g. the docs site) can render a styled,
 // grouped, filterable catalog without scraping prose. samples-catalog.json is
 // the hand-maintained editorial layer: collections explicitly publish and
-// order website samples; every discovered sample omitted from them stays
-// repository-only.
+// order standalone website samples, while families publish ordered,
+// cross-language journeys such as workshops. Every discovered sample omitted
+// from both stays repository-only.
 //
 // A "sample" is the shallowest README- or notebook-bearing directory under
 // a category (nested apps inside a sample are folded into it). Titles come
@@ -11,14 +12,56 @@
 // tables when a row links to the sample, else from the sample README's first
 // paragraph.
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const ROOT = path.resolve('.')
-const LANGS = ['python', 'typescript']
-const IGNORED_DIRS = new Set(['__pycache__', 'node_modules', 'venv'])
+const LANGS = ['python', 'typescript', 'rust']
+const IGNORED_DIRS = new Set(['__pycache__', 'node_modules', 'target', 'venv'])
 const CATALOG_PATH = path.join(ROOT, 'samples-catalog.json')
 const SAMPLE_METADATA_KEYS = new Set(['title', 'family', 'docs'])
+const FAMILY_METADATA_KEYS = new Set([
+  'kind',
+  'title',
+  'description',
+  'level',
+  'durationMinutes',
+  'defaultImplementation',
+  'implementationSources',
+  'sections',
+  'lessons',
+  'samples',
+])
+const WORKSHOP_LEVELS = new Set(['beginner', 'intermediate', 'advanced'])
+const WORKSHOP_IMPLEMENTATIONS = new Set(['assembly', 'sdk-extension', 'application'])
+const WORKSHOP_IMPLEMENTATION_SOURCE_KEYS = new Set(['harness', 'sdk'])
+const WORKSHOP_IMPLEMENTATION_VARIANT_KEYS = new Set(['path', 'region'])
+const WORKSHOP_SECTION_STATUSES = new Set(['available', 'planned'])
+const WORKSHOP_SECTION_KEYS = new Set([
+  'id',
+  'title',
+  'description',
+  'outcome',
+  'level',
+  'durationMinutes',
+  'status',
+  'topics',
+])
+const WORKSHOP_LESSON_KEYS = new Set([
+  'id',
+  'sectionId',
+  'section',
+  'title',
+  'description',
+  'story',
+  'concepts',
+  'walkthrough',
+  'tryIt',
+  'challenge',
+  'checkpoint',
+  'implementation',
+  'sources',
+])
 
 const TITLE_WORDS = new Map(
   Object.entries({
@@ -165,10 +208,12 @@ function readmeBlurb(dir) {
 }
 
 const categoryDirs = LANGS.flatMap((language) =>
-  readdirSync(path.join(ROOT, language), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && isCategoryDir(entry.name))
-    .map((entry) => path.join(ROOT, language, entry.name))
-    .sort((a, b) => a.localeCompare(b))
+  existsSync(path.join(ROOT, language))
+    ? readdirSync(path.join(ROOT, language), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && isCategoryDir(entry.name))
+        .map((entry) => path.join(ROOT, language, entry.name))
+        .sort((a, b) => a.localeCompare(b))
+    : []
 )
 const allDirs = categoryDirs.flatMap((dir) => [dir, ...walkDirs(dir)])
 const enrichment = buildEnrichment(categoryDirs)
@@ -287,6 +332,46 @@ function validateDocs(value, sampleId) {
   })
 }
 
+function validateSafeRelativePath(value, label) {
+  assertNonEmptyString(value, label)
+  if (
+    value.includes('\0') ||
+    value.includes('\\') ||
+    path.posix.isAbsolute(value) ||
+    path.win32.isAbsolute(value) ||
+    path.posix.normalize(value) !== value ||
+    value.split('/').some((segment) => !segment || segment === '.' || segment === '..')
+  ) {
+    throw new Error(`${label} must be a safe relative path using forward slashes`)
+  }
+  return value
+}
+
+function validateWorkshopRegion(sourceFile, region, label) {
+  assertNonEmptyString(region, label)
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(region)) {
+    throw new Error(`${label} must be a lowercase slug`)
+  }
+
+  const source = readFileSync(sourceFile, 'utf8')
+  const markers = source
+    .split(/\r?\n/)
+    .map((line, index) => ({ line: line.trim(), number: index + 1 }))
+    .filter(({ line }) => line.includes(`workshop-region ${region}:`))
+  const starts = markers.filter(({ line }) => /:start$/.test(line))
+  const ends = markers.filter(({ line }) => /:end$/.test(line))
+  if (starts.length !== 1 || ends.length !== 1) {
+    throw new Error(
+      `${label} must have exactly one workshop-region ${region}:start and one workshop-region ${region}:end marker`
+    )
+  }
+  if (starts[0].number >= ends[0].number) {
+    throw new Error(`${label} end marker must follow its start marker`)
+  }
+
+  return region
+}
+
 function readCatalog() {
   if (!existsSync(CATALOG_PATH)) {
     throw new Error('samples-catalog.json is required to define website collections')
@@ -299,15 +384,17 @@ function readCatalog() {
     throw new Error(`unable to parse samples-catalog.json: ${error.message}`)
   }
   assertObject(catalog, 'samples-catalog.json')
-  assertOnlyKeys(catalog, new Set(['version', 'collections', 'samples']), 'samples-catalog.json')
+  assertOnlyKeys(catalog, new Set(['version', 'collections', 'families', 'samples']), 'samples-catalog.json')
   if (catalog.version !== 1) throw new Error('samples-catalog.json.version must be 1')
   if (!Array.isArray(catalog.collections)) throw new Error('samples-catalog.json.collections must be an array')
+  if (catalog.families !== undefined) assertObject(catalog.families, 'samples-catalog.json.families')
   assertObject(catalog.samples, 'samples-catalog.json.samples')
   return catalog
 }
 
 function validateCatalog(catalog, discoveredSamples) {
   const discoveredIds = new Set(discoveredSamples.map((sample) => sample.id))
+  const discoveredById = new Map(discoveredSamples.map((sample) => [sample.id, sample]))
 
   const collectionIds = new Set()
   const membership = new Map()
@@ -343,18 +430,320 @@ function validateCatalog(catalog, discoveredSamples) {
     }
   })
 
+  const familyPublishedIds = new Set()
+  const families = {}
+  for (const [familyId, family] of Object.entries(catalog.families ?? {})) {
+    const label = `samples-catalog.json.families[${JSON.stringify(familyId)}]`
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(familyId)) {
+      throw new Error(`${label} key must be a lowercase slug`)
+    }
+    assertObject(family, label)
+    assertOnlyKeys(family, FAMILY_METADATA_KEYS, label)
+    assertNonEmptyString(family.kind, `${label}.kind`)
+    if (family.kind !== 'workshop') {
+      throw new Error(`${label}.kind must be "workshop"`)
+    }
+    assertNonEmptyString(family.title, `${label}.title`)
+    assertNonEmptyString(family.description, `${label}.description`)
+    assertNonEmptyString(family.level, `${label}.level`)
+    if (!WORKSHOP_LEVELS.has(family.level)) {
+      throw new Error(`${label}.level must be beginner, intermediate, or advanced`)
+    }
+    if (!Number.isInteger(family.durationMinutes) || family.durationMinutes <= 0) {
+      throw new Error(`${label}.durationMinutes must be a positive integer`)
+    }
+    if (family.defaultImplementation !== 'harness') {
+      throw new Error(`${label}.defaultImplementation must be "harness"`)
+    }
+
+    if (family.sections !== undefined && !Array.isArray(family.sections)) {
+      throw new Error(`${label}.sections must be an array`)
+    }
+    const sectionIds = new Set()
+    const sectionTitles = new Map()
+    const sections = (family.sections ?? []).map((section, index) => {
+      const sectionLabel = `${label}.sections[${index}]`
+      assertObject(section, sectionLabel)
+      assertOnlyKeys(section, WORKSHOP_SECTION_KEYS, sectionLabel)
+      assertNonEmptyString(section.id, `${sectionLabel}.id`)
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(section.id)) {
+        throw new Error(`${sectionLabel}.id must be a lowercase slug`)
+      }
+      if (sectionIds.has(section.id)) {
+        throw new Error(`${label}.sections contains duplicate id: ${section.id}`)
+      }
+      sectionIds.add(section.id)
+      assertNonEmptyString(section.title, `${sectionLabel}.title`)
+      if (sectionTitles.has(section.title)) {
+        throw new Error(`${label}.sections contains duplicate title: ${section.title}`)
+      }
+      sectionTitles.set(section.title, section.id)
+      assertNonEmptyString(section.description, `${sectionLabel}.description`)
+      assertNonEmptyString(section.outcome, `${sectionLabel}.outcome`)
+      assertNonEmptyString(section.level, `${sectionLabel}.level`)
+      if (!WORKSHOP_LEVELS.has(section.level)) {
+        throw new Error(`${sectionLabel}.level must be beginner, intermediate, or advanced`)
+      }
+      if (!Number.isInteger(section.durationMinutes) || section.durationMinutes <= 0) {
+        throw new Error(`${sectionLabel}.durationMinutes must be a positive integer`)
+      }
+      assertNonEmptyString(section.status, `${sectionLabel}.status`)
+      if (!WORKSHOP_SECTION_STATUSES.has(section.status)) {
+        throw new Error(`${sectionLabel}.status must be available or planned`)
+      }
+      const topics =
+        section.topics === undefined ? undefined : validateStringArray(section.topics, `${sectionLabel}.topics`)
+      return {
+        id: section.id,
+        title: section.title,
+        description: section.description,
+        outcome: section.outcome,
+        level: section.level,
+        durationMinutes: section.durationMinutes,
+        status: section.status,
+        ...(topics ? { topics } : {}),
+      }
+    })
+    if (family.sections !== undefined && sections.length === 0) {
+      throw new Error(`${label}.sections must be a non-empty array`)
+    }
+    const sectionsById = new Map(sections.map((section) => [section.id, section]))
+    const sectionOrderById = new Map(sections.map((section, index) => [section.id, index]))
+
+    assertObject(family.samples, `${label}.samples`)
+    const languageEntries = Object.entries(family.samples)
+    if (languageEntries.length === 0) throw new Error(`${label}.samples must not be empty`)
+    const sampleIds = new Set()
+    const familySamples = {}
+    for (const [language, sampleId] of languageEntries) {
+      if (!/^[a-z][a-z0-9-]*$/.test(language)) {
+        throw new Error(`${label}.samples language keys must be lowercase slugs`)
+      }
+      assertNonEmptyString(sampleId, `${label}.samples.${language}`)
+      if (!discoveredIds.has(sampleId)) {
+        throw new Error(`${label}.samples.${language} references unknown sample: ${sampleId}`)
+      }
+      if (sampleIds.has(sampleId)) {
+        throw new Error(`${label}.samples references the same sample more than once: ${sampleId}`)
+      }
+      sampleIds.add(sampleId)
+      const sample = discoveredById.get(sampleId)
+      if (sample.language !== language) {
+        throw new Error(`${label}.samples.${language} references a ${sample.language} sample`)
+      }
+      familyPublishedIds.add(sampleId)
+      familySamples[language] = sampleId
+    }
+    const familyLanguages = Object.keys(familySamples)
+
+    let implementationSources
+    if (family.implementationSources !== undefined) {
+      assertObject(family.implementationSources, `${label}.implementationSources`)
+      assertOnlyKeys(
+        family.implementationSources,
+        new Set(familyLanguages),
+        `${label}.implementationSources`
+      )
+      implementationSources = {}
+      for (const language of familyLanguages) {
+        if (!Object.hasOwn(family.implementationSources, language)) {
+          throw new Error(`${label}.implementationSources is missing mapped language: ${language}`)
+        }
+        const languageSources = family.implementationSources[language]
+        const languageLabel = `${label}.implementationSources.${language}`
+        assertObject(languageSources, languageLabel)
+        assertOnlyKeys(languageSources, WORKSHOP_IMPLEMENTATION_SOURCE_KEYS, languageLabel)
+
+        const variants = {}
+        for (const variant of WORKSHOP_IMPLEMENTATION_SOURCE_KEYS) {
+          if (!Object.hasOwn(languageSources, variant)) {
+            throw new Error(`${languageLabel} is missing variant: ${variant}`)
+          }
+          const source = languageSources[variant]
+          const sourceLabel = `${languageLabel}.${variant}`
+          assertObject(source, sourceLabel)
+          assertOnlyKeys(source, WORKSHOP_IMPLEMENTATION_VARIANT_KEYS, sourceLabel)
+          const sourcePath = validateSafeRelativePath(source.path, `${sourceLabel}.path`)
+
+          const sampleRoot = path.resolve(ROOT, familySamples[language])
+          const sourceFile = path.resolve(sampleRoot, sourcePath)
+          if (!sourceFile.startsWith(`${sampleRoot}${path.sep}`)) {
+            throw new Error(`${sourceLabel}.path must stay within ${familySamples[language]}`)
+          }
+          if (!existsSync(sourceFile) || !statSync(sourceFile).isFile()) {
+            throw new Error(
+              `${sourceLabel}.path does not reference a file in ${familySamples[language]}: ${sourcePath}`
+            )
+          }
+          variants[variant] = {
+            path: sourcePath,
+            region: validateWorkshopRegion(sourceFile, source.region, `${sourceLabel}.region`),
+          }
+        }
+        if (variants.harness.region === variants.sdk.region && variants.harness.path === variants.sdk.path) {
+          throw new Error(`${languageLabel} harness and sdk variants must reference distinct source regions`)
+        }
+        implementationSources[language] = variants
+      }
+    }
+
+    if (!Array.isArray(family.lessons) || family.lessons.length === 0) {
+      throw new Error(`${label}.lessons must be a non-empty array`)
+    }
+    const lessonIds = new Set()
+    const lessons = family.lessons.map((lesson, index) => {
+      const lessonLabel = `${label}.lessons[${index}]`
+      assertObject(lesson, lessonLabel)
+      assertOnlyKeys(lesson, WORKSHOP_LESSON_KEYS, lessonLabel)
+      assertNonEmptyString(lesson.id, `${lessonLabel}.id`)
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(lesson.id)) {
+        throw new Error(`${lessonLabel}.id must be a lowercase slug`)
+      }
+      if (lessonIds.has(lesson.id)) throw new Error(`${label}.lessons contains duplicate id: ${lesson.id}`)
+      lessonIds.add(lesson.id)
+      let sectionId = lesson.sectionId
+      if (sectionId !== undefined) {
+        assertNonEmptyString(sectionId, `${lessonLabel}.sectionId`)
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(sectionId)) {
+          throw new Error(`${lessonLabel}.sectionId must be a lowercase slug`)
+        }
+      }
+      if (lesson.section !== undefined) {
+        assertNonEmptyString(lesson.section, `${lessonLabel}.section`)
+      }
+      if (sections.length > 0) {
+        if (sectionId === undefined && lesson.section !== undefined) {
+          sectionId = sectionTitles.get(lesson.section)
+          if (sectionId === undefined) {
+            throw new Error(`${lessonLabel}.section does not match a declared workshop section`)
+          }
+        }
+        if (sectionId === undefined) {
+          throw new Error(`${lessonLabel}.sectionId is required when family sections are declared`)
+        }
+        const section = sectionsById.get(sectionId)
+        if (!section) {
+          throw new Error(`${lessonLabel}.sectionId references unknown section: ${sectionId}`)
+        }
+        if (lesson.section !== undefined && lesson.section !== section.title) {
+          throw new Error(`${lessonLabel}.section must match the title for sectionId ${sectionId}`)
+        }
+        if (section.status !== 'available') {
+          throw new Error(`${lessonLabel}.sectionId must reference an available section`)
+        }
+      }
+      assertNonEmptyString(lesson.title, `${lessonLabel}.title`)
+      assertNonEmptyString(lesson.description, `${lessonLabel}.description`)
+      assertNonEmptyString(lesson.story, `${lessonLabel}.story`)
+      const concepts = validateStringArray(lesson.concepts, `${lessonLabel}.concepts`)
+      assertNonEmptyString(lesson.walkthrough, `${lessonLabel}.walkthrough`)
+      assertNonEmptyString(lesson.tryIt, `${lessonLabel}.tryIt`)
+      assertNonEmptyString(lesson.challenge, `${lessonLabel}.challenge`)
+      assertNonEmptyString(lesson.checkpoint, `${lessonLabel}.checkpoint`)
+      assertNonEmptyString(lesson.implementation, `${lessonLabel}.implementation`)
+      if (!WORKSHOP_IMPLEMENTATIONS.has(lesson.implementation)) {
+        throw new Error(
+          `${lessonLabel}.implementation must be assembly, sdk-extension, or application`
+        )
+      }
+      assertObject(lesson.sources, `${lessonLabel}.sources`)
+      assertOnlyKeys(lesson.sources, new Set(familyLanguages), `${lessonLabel}.sources`)
+
+      const sources = {}
+      for (const language of familyLanguages) {
+        if (!Object.hasOwn(lesson.sources, language)) {
+          throw new Error(`${lessonLabel}.sources is missing mapped language: ${language}`)
+        }
+        const source = lesson.sources[language]
+        const sourceLabel = `${lessonLabel}.sources.${language}`
+        assertObject(source, sourceLabel)
+        assertOnlyKeys(source, new Set(['path', 'run']), sourceLabel)
+        const sourcePath = validateSafeRelativePath(source.path, `${sourceLabel}.path`)
+        assertNonEmptyString(source.run, `${sourceLabel}.run`)
+
+        const sampleRoot = path.resolve(ROOT, familySamples[language])
+        const sourceFile = path.resolve(sampleRoot, sourcePath)
+        if (!sourceFile.startsWith(`${sampleRoot}${path.sep}`)) {
+          throw new Error(`${sourceLabel}.path must stay within ${familySamples[language]}`)
+        }
+        if (!existsSync(sourceFile) || !statSync(sourceFile).isFile()) {
+          throw new Error(`${sourceLabel}.path does not reference a file in ${familySamples[language]}: ${sourcePath}`)
+        }
+        sources[language] = {
+          path: sourcePath,
+          run: source.run,
+        }
+      }
+
+      return {
+        id: lesson.id,
+        ...(sectionId ? { sectionId } : {}),
+        ...(sectionsById.get(sectionId)?.title
+          ? { section: sectionsById.get(sectionId).title }
+          : lesson.section
+            ? { section: lesson.section }
+            : {}),
+        title: lesson.title,
+        description: lesson.description,
+        story: lesson.story,
+        concepts,
+        walkthrough: lesson.walkthrough,
+        tryIt: lesson.tryIt,
+        challenge: lesson.challenge,
+        checkpoint: lesson.checkpoint,
+        implementation: lesson.implementation,
+        sources,
+      }
+    })
+
+    if (sections.length > 0) {
+      let lastSectionOrder = -1
+      for (const [lessonIndex, lesson] of lessons.entries()) {
+        const sectionOrder = sectionOrderById.get(lesson.sectionId)
+        if (sectionOrder < lastSectionOrder) {
+          throw new Error(
+            `${label}.lessons[${lessonIndex}].sectionId returns to an earlier section: ${lesson.sectionId}; lessons must follow declared section order`
+          )
+        }
+        lastSectionOrder = sectionOrder
+      }
+
+      const lessonSectionIds = new Set(lessons.map((lesson) => lesson.sectionId).filter(Boolean))
+      for (const section of sections) {
+        if (section.status === 'available' && !lessonSectionIds.has(section.id)) {
+          throw new Error(`${label}.sections available section has no lessons: ${section.id}`)
+        }
+      }
+    }
+
+    families[familyId] = {
+      kind: family.kind,
+      title: family.title,
+      description: family.description,
+      level: family.level,
+      durationMinutes: family.durationMinutes,
+      defaultImplementation: family.defaultImplementation,
+      ...(implementationSources ? { implementationSources } : {}),
+      ...(sections.length > 0 ? { sections } : {}),
+      lessons,
+      samples: familySamples,
+    }
+  }
+
   const metadataIds = new Set(Object.keys(catalog.samples))
   const unknownMetadataIds = [...metadataIds].filter((sampleId) => !discoveredIds.has(sampleId))
   if (unknownMetadataIds.length > 0) {
     throw new Error(`samples-catalog.json references unknown samples: ${unknownMetadataIds.join(', ')}`)
   }
-  const unpublishedMetadataIds = [...metadataIds].filter((sampleId) => !membership.has(sampleId))
+  const unpublishedMetadataIds = [...metadataIds].filter(
+    (sampleId) => !membership.has(sampleId) && !familyPublishedIds.has(sampleId)
+  )
   if (unpublishedMetadataIds.length > 0) {
     throw new Error(
       `samples-catalog.json defines website metadata for unpublished samples: ${unpublishedMetadataIds.join(', ')}`
     )
   }
-  const publishedIds = [...membership.keys()]
+  const publishedIds = [...new Set([...membership.keys(), ...familyPublishedIds])]
   const missingMetadataIds = publishedIds.filter((sampleId) => !metadataIds.has(sampleId))
   if (missingMetadataIds.length > 0) {
     throw new Error(`samples-catalog.json is missing website metadata for: ${missingMetadataIds.join(', ')}`)
@@ -385,15 +774,22 @@ function validateCatalog(catalog, discoveredSamples) {
     metadata.set(sampleId, editorial)
   }
 
-  const samplesById = new Map(discoveredSamples.map((sample) => [sample.id, sample]))
-  const families = new Map()
+  for (const [familyId, family] of Object.entries(families)) {
+    for (const sampleId of Object.values(family.samples)) {
+      if (metadata.get(sampleId)?.family !== familyId) {
+        throw new Error(`${sampleId} must declare family ${familyId}`)
+      }
+    }
+  }
+
+  const familyMembership = new Map()
   for (const [sampleId, editorial] of metadata) {
     if (!editorial.family) continue
     const collectionId = membership.get(sampleId)
-    const language = samplesById.get(sampleId).language
-    const family = families.get(editorial.family)
+    const language = discoveredById.get(sampleId).language
+    const family = familyMembership.get(editorial.family)
     if (!family) {
-      families.set(editorial.family, { collectionId, languages: new Set([language]) })
+      familyMembership.set(editorial.family, { collectionId, languages: new Set([language]) })
       continue
     }
     if (family.collectionId !== collectionId) {
@@ -405,11 +801,11 @@ function validateCatalog(catalog, discoveredSamples) {
     family.languages.add(language)
   }
 
-  return { collections, metadata }
+  return { collections, families, metadata }
 }
 
 const catalog = readCatalog()
-const { collections, metadata } = validateCatalog(catalog, baseSamples)
+const { collections, families, metadata } = validateCatalog(catalog, baseSamples)
 const samples = baseSamples.map((sample) => ({
   ...sample,
   slug: deriveSlug(sample),
@@ -468,7 +864,7 @@ validateManifest()
 
 const manifestPath = path.join(ROOT, 'samples.json')
 const manifest =
-  JSON.stringify({ version: 1, catalog: 'curated', categories, collections, samples }, null, 2) + '\n'
+  JSON.stringify({ version: 1, catalog: 'curated', categories, collections, families, samples }, null, 2) + '\n'
 
 if (process.argv.includes('--check')) {
   const current = existsSync(manifestPath) ? readFileSync(manifestPath, 'utf8') : ''
@@ -477,12 +873,12 @@ if (process.argv.includes('--check')) {
     process.exitCode = 1
   } else {
     console.log(
-      `samples.json is current — ${samples.length} samples, ${categories.length} categories, ${collections.length} collections`
+      `samples.json is current — ${samples.length} samples, ${categories.length} categories, ${collections.length} collections, ${Object.keys(families).length} families`
     )
   }
 } else {
   writeFileSync(manifestPath, manifest)
   console.log(
-    `wrote samples.json — ${samples.length} samples, ${categories.length} categories, ${collections.length} collections`
+    `wrote samples.json — ${samples.length} samples, ${categories.length} categories, ${collections.length} collections, ${Object.keys(families).length} families`
   )
 }

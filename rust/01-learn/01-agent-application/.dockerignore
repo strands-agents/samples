@@ -1,0 +1,8 @@
+target
+.git
+.env
+.env.*
+.workshop-memory
+.workshop-sessions
+*.key
+*.pem

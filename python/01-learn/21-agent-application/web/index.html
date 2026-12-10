@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support triage workshop</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Build a Support Agent, End to End</p>
+        <h1>Order support</h1>
+        <p>Ask about Riley’s order. The agent chooses which typed components to show.</p>
+      </header>
+
+      <section id="transcript" aria-live="polite"></section>
+
+      <div id="suggestions">
+        <button type="button">Show the status for ORD-123</button>
+        <button type="button">What should Riley do next?</button>
+        <button type="button">Riley wants to contact support about ORD-123</button>
+      </div>
+
+      <form id="composer">
+        <input id="prompt" name="prompt" autocomplete="off" placeholder="Ask about an order..." />
+        <button type="submit">Send</button>
+      </form>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

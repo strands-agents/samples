@@ -26,3 +26,115 @@ jobs:
 
       - name: Verify samples manifest
         run: node generate-samples-manifest.mjs --check
+
+  python-workshop:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: python/01-learn/21-agent-application
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check --requirement requirements.txt
+
+      - name: Validate lesson modules
+        run: |
+          python -m compileall -q .
+          python - <<'PY'
+          import inspect
+          import runpy
+
+          from pydantic import BaseModel
+          from strands import Agent
+
+          for path in (
+              "agent_tools.py",
+              "01_first_agent.py",
+              "02_add_a_tool.py",
+              "03_structured_output.py",
+              "04_stream_responses.py",
+          ):
+              runpy.run_path(path, run_name="__ci_smoke__")
+
+          inspect.signature(Agent).bind(
+              model="model-id",
+              system_prompt="prompt",
+              tools=[],
+              callback_handler=None,
+          )
+          inspect.signature(Agent.__call__).bind(
+              object(),
+              "prompt",
+              structured_output_model=BaseModel,
+          )
+          inspect.signature(Agent.stream_async).bind(object(), "prompt")
+          PY
+
+      - name: Run the offline checkpoint
+        run: python 05_test_your_agent.py
+
+      - name: Test the workshop support contract
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate the offline application contracts
+        run: |
+          python 06_define_ui_contract.py > /dev/null
+          python 09_handle_ui_actions.py
+          python - <<'PY'
+          import runpy
+
+          runpy.run_path("10_persist_conversations.py", run_name="__ci_smoke__")
+
+          import server
+          import support_app
+
+          assert server.PERSIST_SESSIONS
+          assert support_app.Chat
+          PY
+
+  typescript-workshop:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: typescript/01-learn/08-agent-application
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: typescript/01-learn/08-agent-application/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the workshop
+        run: npm run check
+
+  rust-workshop:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: rust/01-learn/01-agent-application
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@1.96.0
+
+      - name: Test the workshop across advertised features
+        run: cargo test --locked --all-targets --features bedrock,anthropic,openai,mcp
+
+      - name: Check every workshop target
+        run: cargo check --locked --all-targets --features bedrock,anthropic,openai,mcp
