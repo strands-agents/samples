@@ -109,7 +109,8 @@ class Response:
     route_activated: bool = False
 
 
-# Fixed customer-facing messages. Denials and unavailable results are constant strings, so they cannot carry any protected field.
+# Fixed customer-facing messages. Denials and unavailable results are constant strings,
+# so they cannot carry any protected field.
 DENIED_TEXT = "We could not find a shipment with that reference on your account."
 UNAVAILABLE_TEXT = "Shipment status is temporarily unavailable. Please try again shortly."
 QUOTA_TEXT = "We are handling a high volume of requests. Please try again shortly."

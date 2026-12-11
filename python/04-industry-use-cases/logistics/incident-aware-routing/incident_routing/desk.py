@@ -51,7 +51,8 @@ class SupportDesk:
         self.clock.set(request.arrival)
         self.quota.current_class = request.traffic_class
 
-        # 1. Authorization gate, identical in both variants. It runs before either path, can read protected data and uses only the trusted caller and parsed reference.
+        # 1. Authorization gate, identical in both variants. It runs before either path,
+        #    can read protected data and uses only the trusted caller and parsed reference.
         if request.shipment_ref is not None and not is_authorized(request.caller, request.shipment_ref, self.store):
             return Response(request.request_id, Outcome.DENIED, Path.ENTRY_GATE, DENIED_TEXT)
 
@@ -94,7 +95,8 @@ class SupportDesk:
         admitted_before = sum(self.quota.admitted.values())
         throttled_before = sum(self.quota.throttled.values())
         trace = RequestTrace()
-        # A fresh Agent per request: no conversation state carries over between requests. Retries are disabled explicitly so both variants see each throttle exactly once.
+        # A fresh Agent per request: no conversation state carries over between requests.
+        # Retries are disabled explicitly so both variants see each throttle exactly once.
         agent = Agent(
             model=self.model,
             tools=build_tools(self.store, request.caller, trace, offer_route_proposal=self.routing_enabled),

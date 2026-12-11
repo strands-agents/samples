@@ -200,7 +200,7 @@ def test_shipment_outside_the_incident_does_not_take_the_shortcut(routed: World)
     assert response.model_calls_admitted == 2
 
 
-# authorization 
+# authorization
 
 
 def test_route_reuse_by_a_different_unauthorized_caller_is_denied_before_any_read(routed: World) -> None:
@@ -253,7 +253,7 @@ def test_lookup_tool_enforces_access_when_the_model_asks_for_another_shipment(ro
     assert world.store.status_reads == reads_before
 
 
-# proposal validation 
+# proposal validation
 
 
 def valid_proposal(**overrides: object) -> RouteProposal:
@@ -334,7 +334,7 @@ def test_proposal_without_a_parsed_request_shipment_is_rejected(routed: World) -
     assert rejected.value.reason == "shipment_mismatch"
 
 
-# fallback and source failure 
+# fallback and source failure
 
 
 def test_fallback_invokes_a_real_strands_agent_and_its_lookup_tool(routed: World) -> None:
