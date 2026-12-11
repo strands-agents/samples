@@ -759,6 +759,18 @@
       "slug": "python/logistics/custom-orchestration-airline-assistant"
     },
     {
+      "id": "python/04-industry-use-cases/logistics/incident-aware-routing",
+      "language": "python",
+      "category": "industry-use-cases",
+      "categoryLabel": "Industry Use Cases",
+      "title": "Incident Aware Routing",
+      "description": "Application-level routing that answers repetitive incident status lookups before the Strands agent loop, with an offline benchmark showing the effect on unrelated traffic under a shared model quota",
+      "tags": [],
+      "path": "python/04-industry-use-cases/logistics/incident-aware-routing",
+      "url": "https://github.com/strands-agents/samples/tree/main/python/04-industry-use-cases/logistics/incident-aware-routing",
+      "slug": "python/logistics/incident-aware-routing"
+    },
+    {
       "id": "python/04-industry-use-cases/marketing/ai-ads-generation-agent-with-crypto-payments",
       "language": "python",
       "category": "industry-use-cases",
