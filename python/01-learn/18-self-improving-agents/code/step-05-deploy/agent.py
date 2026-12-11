@@ -6,16 +6,8 @@ new @aws/agentcore CLI (https://github.com/aws/agentcore-cli):
 
     ./deploy.sh
 
-which runs:
-
-    agentcore create --name Aim308Deploy --no-agent --defaults
-    agentcore add agent --name aim308_research_agent --type byo \
-        --language Python --framework Strands --model-provider Bedrock \
-        --code-location <this dir> --entrypoint agent.py --protocol HTTP
-    agentcore deploy -y
-
-AWS_REGION and BEDROCK_AGENTCORE_MEMORY_ID are injected into
-Aim308Deploy/agentcore/.env.local so the deployed runtime sees them.
+The script creates a CLI project, registers the HTTP runtime, and deploys the
+agent with its memory and model settings.
 """
 import os
 import socket

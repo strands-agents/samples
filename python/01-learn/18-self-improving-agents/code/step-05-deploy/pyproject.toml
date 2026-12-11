@@ -8,3 +8,6 @@ dependencies = [
     "strands-agents-tools",
     "bedrock-agentcore",
 ]
+
+[tool.agentcore]
+entrypoint = "agent.py"
