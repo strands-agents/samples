@@ -119,7 +119,7 @@ Each step was recorded live against the real Strands runtime + Claude. The anima
 | [`02-self-modifying`](./casts/02-self-modifying.svg) | 2 | Agent rewrites its own prompt → haiku mode; `.prompt` persists |
 | [`03-memory`](./casts/03-memory.svg)           | 3 | AgentCore Memory recall across sessions |
 | [`04-ambient`](./casts/04-ambient.svg)         | 4 | Background ambient thread + finding injection |
-| [`05-deploy`](./casts/05-deploy.svg)           | 5 | `agentcore create → add agent → deploy → invoke` |
+| [`05-deploy`](./casts/05-deploy.svg)           | 5 | Deploying and invoking the research agent (recorded with an earlier CLI) |
 
 ## Project structure
 

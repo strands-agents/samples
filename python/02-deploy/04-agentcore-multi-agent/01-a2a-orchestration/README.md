@@ -25,7 +25,7 @@ This tutorial demonstrates how to use the Strands Agents SDK to build and deploy
 
 - Python 3.10 or higher
 - AWS CLI configured with appropriate permissions
-- Docker or Podman installed (optional if using AWS CodeBuild)
+- Node.js 20.12 or later and AgentCore CLI v1 (`npm install -g @aws/agentcore@1`). Run the notebook from its directory in this repository.
 - Claude Sonnet 4.6 model access in Amazon Bedrock (`us.anthropic.claude-sonnet-4-6`)
 - IAM permissions to:
   - Create IAM roles and policies
@@ -91,7 +91,7 @@ This tutorial demonstrates how to use the Strands Agents SDK to build and deploy
 
 ## Cleanup
 
-Each notebook includes cleanup cells at the end that destroy its own resources. Wait until you have completed all three notebooks before running any cleanup, since earlier agents must remain active for downstream notebooks to work. Then run the cleanup cells in each notebook to remove all AWS resources (Amazon Bedrock AgentCore runtimes, Amazon ECR repositories, IAM roles, SSM parameters, and Amazon DynamoDB tables).
+After completing all three notebooks, remove the runtimes using the cleanup cells in reverse notebook order. The projects use externally created IAM roles. Check the `ecommerce_*` roles, the `ecommerce-orders` table, and the `/ecommerce-assistant/` parameters separately and remove resources created solely for this tutorial.
 
 ## Additional Resources
 

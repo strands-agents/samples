@@ -1,3 +1,3 @@
 strands-agents
-strands-agents-tools
+strands-agents-tools<0.9
 bedrock-agentcore
