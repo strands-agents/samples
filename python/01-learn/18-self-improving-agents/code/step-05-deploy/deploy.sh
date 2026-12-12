@@ -30,7 +30,7 @@ PYTHON
 then
     role_args=()
     if [[ -n "${RUNTIME_ROLE_ARN:-}" ]]; then role_args=(--role-arn "$RUNTIME_ROLE_ARN"); fi
-    agentcore add runtime --name "$AGENT_NAME" --language python --protocol HTTP "${role_args[@]}"
+    agentcore add runtime --name "$AGENT_NAME" --language python --protocol HTTP ${role_args[@]+"${role_args[@]}"}
 fi
 
 # Update only this runtime's workshop settings, preserving any other environment variables.

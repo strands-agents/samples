@@ -122,7 +122,8 @@ def get_runtime_url() -> str | None:
     so other agents can discover and call this agent. Without it, the agent card
     will have an internal URL that won't work for external A2A calls.
     """
-    if url := os.environ.get("ORDER_AGENT_URL"):
+    # AgentCore Runtime sets AGENTCORE_RUNTIME_URL before this module loads; SSM may not hold the URL yet.
+    if url := os.environ.get("ORDER_AGENT_URL") or os.environ.get("AGENTCORE_RUNTIME_URL"):
         logger.info(f"Using runtime URL from env: {url}")
         return url
 
