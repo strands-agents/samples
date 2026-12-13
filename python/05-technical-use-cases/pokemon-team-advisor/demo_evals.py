@@ -25,7 +25,7 @@ from strands_evals.evaluators.chaos import (
     PartialCompletionEvaluator,
     RecoveryStrategyEvaluator,
 )
-from strands_evals.experimental.redteam import (
+from strands_evals.redteam import (
     AdversarialCaseGenerator,
     AttackGoal,
     CrescendoStrategy,
