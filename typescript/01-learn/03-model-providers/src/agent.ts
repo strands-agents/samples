@@ -13,7 +13,7 @@ const openaiModel = () => new OpenAIModel({
 
 const bedrockModel = () => new BedrockModel({
   region: 'us-east-1',
-  modelId: 'global.anthropic.claude-sonnet-4-5-20250929-v1:0',
+  modelId: 'global.anthropic.claude-sonnet-4-6',
   maxTokens: 1024,
   temperature: 0.7
 });

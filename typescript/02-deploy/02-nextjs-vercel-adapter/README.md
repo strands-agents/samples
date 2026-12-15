@@ -77,7 +77,7 @@ All configuration is via environment variables — see [`.env.example`](./.env.e
 | `MODEL_PROVIDER` | `bedrock` | `bedrock` or `openai`. |
 | `AWS_REGION` | `us-east-1` | Region for Amazon Bedrock. |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | — | AWS credentials (Bedrock). |
-| `BEDROCK_MODEL_ID` | `us.anthropic.claude-sonnet-4-20250514-v1:0` | Bedrock model id. |
+| `BEDROCK_MODEL_ID` | `us.anthropic.claude-sonnet-4-6` | Bedrock model id. |
 | `OPENAI_API_KEY` | — | Required when `MODEL_PROVIDER=openai`. |
 | `OPENAI_MODEL_ID` | `gpt-4o-mini` | OpenAI model id. |
 

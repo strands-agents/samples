@@ -57,7 +57,7 @@ def load_system_prompt() -> str:
 def create_research_agent() -> Agent:
     """Create the Deep Research Agent with Bedrock model and Exa tools."""
     model = BedrockModel(
-        model_id="us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        model_id="us.anthropic.claude-sonnet-4-6",
         region_name="us-west-2",
         max_tokens=16384,
     )

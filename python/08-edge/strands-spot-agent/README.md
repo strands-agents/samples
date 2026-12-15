@@ -45,7 +45,7 @@ cp example.env .env
 
 ```bash
 # LLM Model (see Strands docs for supported models)
-MODEL=global.anthropic.claude-sonnet-4-5-20250929-v1:0  # AWS Bedrock
+MODEL=global.anthropic.claude-sonnet-4-6  # AWS Bedrock
 # MODEL=gpt-4                                     # OpenAI
 # MODEL=claude-4-5-sonnet-20250929                  # Anthropic API
 

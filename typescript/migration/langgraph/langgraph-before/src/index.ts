@@ -43,7 +43,7 @@ import { z } from 'zod'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const MODEL_ID = process.env.CASE_MODEL_ID ?? 'us.anthropic.claude-sonnet-4-5-20250929-v1:0'
+const MODEL_ID = process.env.CASE_MODEL_ID ?? 'us.anthropic.claude-sonnet-4-6'
 const REGION = process.env.AWS_REGION ?? 'us-east-1'
 
 // Stand-in for the record system a real deployment would query.
