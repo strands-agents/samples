@@ -39,7 +39,7 @@ from spot_mcp_server import (
 load_dotenv()
 
 # Get model from environment (supports any Strands-compatible model)
-MODEL = os.getenv("MODEL", "global.anthropic.claude-sonnet-4-5-20250929-v1:0")
+MODEL = os.getenv("MODEL", "global.anthropic.claude-sonnet-4-6")
 
 
 AGENT_PROMPT = """

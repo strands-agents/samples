@@ -7,4 +7,4 @@ pyyaml
 retrying
 pandas
 strands-agents
-strands-agents-tools
+strands-agents-tools>=0.8.12,<0.9.0  # tools used here were removed in 0.9.0

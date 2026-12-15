@@ -31,7 +31,6 @@ from ddgs import DDGS
 from ddgs.exceptions import DDGSException, RatelimitException
 from strands import Agent, tool
 from strands.vended_tools import http_request
-from strands_tools import mem0_memory
 
 # Set up environment variables for AWS credentials and OpenSearch
 
@@ -48,6 +47,17 @@ from strands_tools import mem0_memory
 
 # User identifier
 USER_ID = "new_user"  # In the real app, this would be set based on user authentication.
+
+# mem0 reads these settings when strands_tools.mem0_memory is imported, so set
+# them before the import. The tool's built-in LLM default (Claude 3.5 Haiku) has
+# reached end of life on Amazon Bedrock. The tool takes the user ID from
+# MEM0_USER_ID, not from a tool argument.
+os.environ.setdefault("AWS_REGION", "us-east-1")
+os.environ.setdefault("MEM0_LLM_MODEL", "us.anthropic.claude-haiku-4-5-20251001-v1:0")
+os.environ.setdefault("MEM0_EMBEDDER_MODEL", "amazon.titan-embed-text-v2:0")
+os.environ["MEM0_USER_ID"] = USER_ID
+
+from strands_tools import mem0_memory  # noqa: E402
 
 # System prompt
 SYSTEM_PROMPT = """You are a helpful personal assistant that provides personalized responses based on user history.
@@ -101,7 +111,7 @@ if __name__ == "__main__":
 
     # Initialize user memory
     memory_agent.tool.mem0_memory(
-        action="store", content=f"The user's name is {USER_ID}.", user_id=USER_ID
+        action="store", content=f"The user's name is {USER_ID}."
     )
 
     # Interactive loop
@@ -116,10 +126,7 @@ if __name__ == "__main__":
                 print("\nGoodbye! 👋")
                 break
             if user_input.lower() == "memory":
-                all_memories = memory_agent.tool.mem0_memory(
-                    action="list",
-                    user_id=USER_ID,
-                )
+                all_memories = memory_agent.tool.mem0_memory(action="list")
                 continue
             else:
                 memory_agent(user_input)

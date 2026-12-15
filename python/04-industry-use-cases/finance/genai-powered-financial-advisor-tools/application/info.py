@@ -131,17 +131,17 @@ claude_4_5_sonnet_models = [  # Claude 4.5 Sonnet
     {
         "bedrock_region": "us-west-2",  # Oregon
         "model_type": "claude",
-        "model_id": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "model_id": "us.anthropic.claude-sonnet-4-6",
     },
     {
         "bedrock_region": "us-east-1",  # N.Virginia
         "model_type": "claude",
-        "model_id": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "model_id": "us.anthropic.claude-sonnet-4-6",
     },
     {
         "bedrock_region": "us-east-2",  # Ohio
         "model_type": "claude",
-        "model_id": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        "model_id": "us.anthropic.claude-sonnet-4-6",
     },
 ]
 

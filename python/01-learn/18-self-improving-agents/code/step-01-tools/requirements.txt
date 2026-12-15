@@ -1,2 +1,3 @@
 strands-agents
-strands-agents-tools
+# tools used here were removed in 0.9.0
+strands-agents-tools>=0.8.12,<0.9.0
