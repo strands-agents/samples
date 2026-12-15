@@ -5,6 +5,7 @@ description = "AIM308 self-improving research agent for AgentCore Runtime"
 requires-python = ">=3.10"
 dependencies = [
     "strands-agents",
-    "strands-agents-tools",
+    # tools used here were removed in 0.9.0
+    "strands-agents-tools>=0.8.12,<0.9.0",
     "bedrock-agentcore",
 ]

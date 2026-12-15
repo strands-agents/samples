@@ -3,8 +3,8 @@ annotated-types==0.7.0
 anyio==4.11.0
 attrs==25.4.0
 aws-requests-auth==0.4.3
-aws-sdk-signers==0.1.0
-aws_sdk_bedrock_runtime==0.1.1
+aws-sdk-signers
+aws_sdk_bedrock_runtime>=0.11.0,<0.12.0
 awscrt==0.28.4
 boto3==1.40.73
 botocore==1.40.73
@@ -66,15 +66,16 @@ s3transfer==0.14.0
 six==1.17.0
 slack_bolt==1.27.0
 slack_sdk==3.38.0
-smithy-aws-core==0.1.1
-smithy-aws-event-stream==0.1.0
-smithy-core==0.1.1
-smithy-http==0.2.1
-smithy-json==0.1.0
+smithy-aws-core>=0.11.0,<0.12.0
+smithy-aws-event-stream
+smithy-core>=0.8.0,<0.9.0
+smithy-http
+smithy-json
 sniffio==1.3.1
 sse-starlette==3.0.3
 starlette==0.49.3
-strands-agents>=1.50.0,<2.0
+# the BidiAgent API was renamed and moved out of strands.experimental.bidi in 1.55
+strands-agents>=1.50.0,<1.55
 sympy==1.14.0
 tenacity==9.1.2
 typing-inspection==0.4.2
