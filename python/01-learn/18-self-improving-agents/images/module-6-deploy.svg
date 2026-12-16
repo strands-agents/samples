@@ -21,7 +21,7 @@
         <text x="12" y="26" fill="#fff">agent.py</text>
         <text x="12" y="46" fill="#8fa3c7">@app.entrypoint</text>
         <text x="12" y="74" fill="#00ff88" font-weight="600">$ ./deploy.sh</text>
-        <text x="12" y="96" fill="#8fa3c7">→ agentcore configure</text>
+        <text x="12" y="96" fill="#8fa3c7">→ agentcore create</text>
         <text x="12" y="116" fill="#8fa3c7">→ agentcore deploy</text>
         <text x="12" y="140" fill="#ffbb00" font-weight="600">⏳ ~2min build</text>
       </g>

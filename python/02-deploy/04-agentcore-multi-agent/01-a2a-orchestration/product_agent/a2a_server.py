@@ -266,7 +266,8 @@ def get_runtime_url() -> str | None:
         AgentCore HTTPS invocation endpoint, or None if not configured (agent card
         will use internal URL, limiting A2A discovery by external agents).
     """
-    if url := os.environ.get("PRODUCT_AGENT_URL"):
+    # AgentCore Runtime sets AGENTCORE_RUNTIME_URL before this module loads; SSM may not hold the URL yet.
+    if url := os.environ.get("PRODUCT_AGENT_URL") or os.environ.get("AGENTCORE_RUNTIME_URL"):
         logger.info(f"Using runtime URL from environment: {url}")
         return url
 
