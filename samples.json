@@ -53,6 +53,11 @@
       "label": "Learn"
     },
     {
+      "language": "rust",
+      "id": "technical-use-cases",
+      "label": "Technical Use Cases"
+    },
+    {
       "language": "typescript",
       "id": "learn",
       "label": "Learn"
@@ -2156,6 +2161,18 @@
           "url": "https://strandsagents.com/"
         }
       ]
+    },
+    {
+      "id": "rust/05-technical-use-cases/ergo-pr-reviewer",
+      "language": "rust",
+      "category": "technical-use-cases",
+      "categoryLabel": "Technical Use Cases",
+      "title": "Ergo Pr Reviewer",
+      "description": "Review a proposed Git change with Amazon Ergo-1.0. This Rust CLI inspects committed code and reports its findings alongside the result of a check you choose.",
+      "tags": [],
+      "path": "rust/05-technical-use-cases/ergo-pr-reviewer",
+      "url": "https://github.com/strands-agents/samples/tree/main/rust/05-technical-use-cases/ergo-pr-reviewer",
+      "slug": "rust/ergo-pr-reviewer"
     },
     {
       "id": "typescript/01-learn/01-first-agent",
