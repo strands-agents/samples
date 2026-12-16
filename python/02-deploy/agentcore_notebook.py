@@ -1,12 +1,30 @@
 """AgentCore CLI v1 project setup shared by the runtime deployment notebooks."""
 
 import json
+import re
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
 import boto3
+
+# `agentcore add runtime --build-config` first shipped in CLI 1.2.0.
+MIN_CLI_VERSION = (1, 2, 0)
+
+
+def check_cli_version():
+    """Fail before creating anything if the installed AgentCore CLI is too old."""
+    output = subprocess.run(
+        ["agentcore", "--version"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    match = re.match(r"(\d+)\.(\d+)\.(\d+)", output)
+    if not match or tuple(map(int, match.groups())) < MIN_CLI_VERSION:
+        required = ".".join(map(str, MIN_CLI_VERSION))
+        raise RuntimeError(
+            f"AgentCore CLI {required} or later is required (found {output!r}). "
+            f"Run: npm install -g @aws/agentcore@^{required}"
+        )
 
 
 def prepare_project(
@@ -20,6 +38,7 @@ def prepare_project(
     role_arn=None,
 ):
     """Stage only the runtime's source files in this notebook's dedicated project."""
+    check_cli_version()
     project = Path(project).resolve()
     if not project.exists():
         subprocess.run(

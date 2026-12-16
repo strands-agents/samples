@@ -25,7 +25,7 @@ This tutorial demonstrates how to use the Strands Agents SDK to build and deploy
 
 - Python 3.10 or higher
 - AWS CLI configured with appropriate permissions
-- Node.js 20.12 or later and AgentCore CLI v1 (`npm install -g @aws/agentcore@1`). Run the notebook from its directory in this repository.
+- Node.js 20.12 or later and AgentCore CLI 1.2.0 or later (`npm install -g @aws/agentcore@^1.2.0`). Run the notebook from its directory in this repository.
 - Claude Sonnet 4.6 model access in Amazon Bedrock (`us.anthropic.claude-sonnet-4-6`)
 - IAM permissions to:
   - Create IAM roles and policies

@@ -221,3 +221,15 @@ cython_debug/
 # .idea/modules
 # *.iml
 # *.ipr
+
+# AgentCore CLI projects that the samples create inside the repository.
+# They hold copies of the sample code plus account-specific deployment state.
+python/02-deploy/03-agentcore/HelloDemo/
+python/02-deploy/03-agentcore/BookingDemo/
+python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration/ShopProduct/
+python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration/ShopOrder/
+python/02-deploy/04-agentcore-multi-agent/01-a2a-orchestration/ShopRouter/
+python/01-learn/18-self-improving-agents/code/step-05-deploy/Aim308Deploy/
+# Backstop for any other AgentCore CLI project: deployed stack and account targets
+**/agentcore/.cli/
+**/agentcore/aws-targets.json
