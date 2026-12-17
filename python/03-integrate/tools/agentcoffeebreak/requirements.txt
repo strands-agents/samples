@@ -1,0 +1,2 @@
+strands-agents>=1.0
+strands-agentcoffeebreak>=0.1.2
