@@ -1,94 +1,15 @@
-mod repository;
-mod verification;
-
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use anyhow::{Result, ensure};
 use clap::Parser;
 use serde_json::json;
-use strands::agent::{InvokeLimits, InvokeOptions};
 use strands::types::StopReason;
 
-use repository::Repository;
-
-// --8<-- [start:reviewer_wiring]
-use anyhow::{Context, Result, ensure};
-use clap::ValueEnum;
-use strands::Agent;
-use strands::agent::ModelSource;
-use strands::context_manager::ContextManagerStrategy;
-use strands::models::bedrock::BedrockModel;
-use strands::models::openai::{OpenAIApi, OpenAIClientConfig, OpenAIModel};
-use strands::tools::FunctionTool;
-use strands_harness::{BuiltinToolName, HarnessAgentOptions, create_harness};
-
-// Ergo's reasoning and response share this per-call output budget.
-const MAX_MODEL_OUTPUT_TOKENS: u64 = 8192;
-
-#[derive(Clone, Debug, ValueEnum)]
-enum Provider {
-    Bedrock,
-    Openrouter,
-}
-
-fn select_model(provider: Provider, region: String) -> Result<ModelSource> {
-    match provider {
-        // Bedrock uses the AWS credential chain and a US cross-Region inference profile for Converse.
-        Provider::Bedrock => Ok(BedrockModel::builder()
-            .model_id("us.amazon.ergo-1.0")
-            .region(region)
-            .max_tokens(MAX_MODEL_OUTPUT_TOKENS)
-            .build()
-            .into()),
-        Provider::Openrouter => {
-            // OpenRouter uses the OpenAI-compatible Chat Completions API with its own endpoint and key.
-            let key = std::env::var("OPENROUTER_API_KEY").context("Set OPENROUTER_API_KEY to use OpenRouter")?;
-            ensure!(!key.trim().is_empty(), "OPENROUTER_API_KEY must contain a key");
-            Ok(OpenAIModel::builder()
-                .api(OpenAIApi::Chat)
-                .model_id("amazon/ergo-1.0")
-                .max_tokens(MAX_MODEL_OUTPUT_TOKENS)
-                .api_key(key)
-                .client_config(
-                    OpenAIClientConfig::builder()
-                        .base_url("https://openrouter.ai/api/v1")
-                        .build(),
-                )
-                .build()?
-                .into())
-        }
-    }
-}
-
-async fn build_reviewer(
-    model: ModelSource,
-    tools: impl IntoIterator<Item = FunctionTool>,
-    review_prompt: &str,
-) -> strands::Result<Agent> {
-    // Keep model tools limited to committed repository evidence and the recorded check.
-    create_harness(
-        HarnessAgentOptions::builder()
-            .model(model)
-            .system_prompt(review_prompt)
-            .tools(tools)
-            .builtin_tools(Vec::<BuiltinToolName>::new())
-            .builtin_plugins([])
-            .background_tasks(false)
-            .context_manager(ContextManagerStrategy::Disabled)
-            .caching(false)
-            .memory(false)
-            .session(false)
-            .skills(false)
-            // The CLI prints the completed report to stdout.
-            .printer(false)
-            .build(),
-    )
-    .await
-}
-// --8<-- [end:reviewer_wiring]
-
-const REVIEW_PROMPT: &str = include_str!("../review-prompt.md");
+use ergo_pr_reviewer::repository::Repository;
+use ergo_pr_reviewer::review::{self, Provider};
+use ergo_pr_reviewer::verification;
 
 #[derive(Parser)]
 #[command(about = "Review committed changes with Amazon Ergo-1.0")]
@@ -128,7 +49,15 @@ async fn main() -> Result<()> {
     let model = if args.dry_run {
         None
     } else {
-        Some(select_model(args.provider, args.region)?)
+        let key = if matches!(args.provider, Provider::Openrouter) {
+            Some(
+                std::env::var("OPENROUTER_API_KEY")
+                    .map_err(|_| anyhow::anyhow!("Set OPENROUTER_API_KEY to use OpenRouter"))?,
+            )
+        } else {
+            None
+        };
+        Some(review::select_model(args.provider, args.region, key)?)
     };
     // A dry run still executes the chosen check and includes its result in the JSON output.
     let verification = verification::run(
@@ -152,37 +81,22 @@ async fn main() -> Result<()> {
     };
 
     let prompt = match args.instructions {
-        Some(instructions) => format!("Review the proposed commit. Operator acceptance criteria:\n{instructions}"),
+        Some(instructions) => {
+            format!("Review the proposed commit. Operator acceptance criteria:\n{instructions}")
+        }
         None => "Review the proposed commit.".to_owned(),
     };
-    let tools = repository::tools(repository, verification);
-    let mut reviewer = build_reviewer(model, tools, REVIEW_PROMPT).await?;
-    // Bound review effort when a large change requires many tool calls.
-    let result = reviewer
-        .invoke_with(
-            prompt,
-            InvokeOptions::builder()
-                .limits(InvokeLimits {
-                    turns: Some(40),
-                    total_tokens: Some(250_000),
-                    ..Default::default()
-                })
-                .build(),
-        )
-        .await;
-    reviewer.shutdown().await?;
-    let result = result?;
-    if result.stop_reason() != StopReason::EndTurn {
+    let report = review::run(repository, verification, model, prompt).await?;
+    if report.stop_reason != StopReason::EndTurn {
         println!(
             "**Incomplete review.** The agent stopped with {:?}.\n",
-            result.stop_reason()
+            report.stop_reason
         );
     }
-    let report = result.to_string();
-    ensure!(!report.trim().is_empty(), "The reviewer returned no report");
-    println!("{report}");
+    ensure!(!report.text.trim().is_empty(), "The reviewer returned no report");
+    println!("{}", report.text);
     ensure!(
-        result.stop_reason() == StopReason::EndTurn,
+        report.stop_reason == StopReason::EndTurn,
         "Review ended before completion"
     );
     Ok(())

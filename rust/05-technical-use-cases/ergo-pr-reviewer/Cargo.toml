@@ -4,15 +4,47 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.96"
 publish = false
+default-run = "ergo-pr-reviewer"
 
 [workspace]
 
+[features]
+hosted = [
+    "dep:aws-config",
+    "dep:aws-sdk-secretsmanager",
+    "dep:aws-sdk-sqs",
+    "dep:base64",
+    "dep:hex",
+    "dep:hmac",
+    "dep:jsonwebtoken",
+    "dep:lambda_http",
+    "dep:lambda_runtime",
+    "dep:reqwest",
+    "dep:sha2",
+]
+
+[[bin]]
+name = "ergo-pr-reviewer-lambda"
+path = "src/lambda.rs"
+required-features = ["hosted"]
+
 [dependencies]
 anyhow = "1"
+aws-config = { version = "1.15", optional = true }
+aws-sdk-secretsmanager = { version = "1.114", optional = true }
+aws-sdk-sqs = { version = "1.123", optional = true }
+base64 = { version = "0.23", optional = true }
 clap = { version = "4.6", features = ["derive"] }
+hex = { version = "0.4", optional = true }
+hmac = { version = "0.13", optional = true }
+jsonwebtoken = { version = "12", features = ["rust_crypto"], optional = true }
+lambda_http = { version = "1.3", default-features = false, features = ["apigw_http"], optional = true }
+lambda_runtime = { version = "1.5", optional = true }
+reqwest = { version = "0.13", features = ["json", "query"], optional = true }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = { version = "0.11", optional = true }
 strands = { version = "=0.1.0", default-features = false, features = ["bedrock", "openai"] }
 strands-harness = { version = "=0.1.0", default-features = false, features = ["bedrock", "openai"] }
 tempfile = "3"

@@ -253,7 +253,7 @@ pub fn tools(repository: Arc<Repository>, verification: Verification) -> [Functi
         ),
         FunctionTool::builder(
             "verification_result",
-            "Read the command, exit status, and captured output of the operator's local check, or see that no check was requested.",
+            "Read the recorded local command result or GitHub Actions workflow conclusion for this review.",
         )
         .callback(move |_, _| {
             let verification = verification.clone();

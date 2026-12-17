@@ -50,14 +50,15 @@ effect and use the verification output to corroborate it when available.
 
 ## Check the verification evidence
 
-Call `verification_result` for the operator-selected local check. Record exactly what the result says about the command
-and its exit status. Read the relevant log lines when it fails. Distinguish a failure in the changed behavior from an
-environment or setup failure. A passing command provides evidence for the paths it exercised.
+Call `verification_result` and attribute executed checks to the tool result. For a local command, record the command and
+its exit status. Read the relevant captured log lines when it fails. Distinguish a failure in the changed behavior from
+an environment or setup failure. For a GitHub Actions run, report the workflow, attempt, head, and conclusion. That
+conclusion describes the workflow as a whole. State which individual commands or assertions remain unverified when they
+matter to the review.
 
-When the command is absent, blocked, or insufficient for a high-risk path, describe what remains unverified. Give a
-targeted check or a small reproducible scenario when useful. Label this as a suggested check and keep it separate from
-the result of any executed command. Attribute executed commands and test outcomes to the tool result. Remove private
-values from quoted evidence.
+When evidence is absent, blocked, or insufficient for a high-risk path, describe what remains unverified. Give a
+targeted check or a small reproducible scenario when useful. Label it as a suggested check. Remove private values from
+quoted evidence.
 
 ## Write the review
 
@@ -69,7 +70,7 @@ Return concise Markdown with these headings.
   the triggering input or condition, the observed or inferred behavior, its impact, and a focused fix or regression
   test. Use the base revision and label it when a deletion is the relevant location. If you lack enough evidence to
   support a finding, put the uncertainty under Verification. If no actionable issue surfaced, say so.
-- **Verification.** Report the command and exit status from `verification_result` and summarize what it exercised.
+- **Verification.** Report the recorded check from `verification_result` and summarize what its evidence establishes.
   State material gaps and any suggested checks. Identify findings supported by a failing check when relevant.
 - **Verdict.** Use **Request changes** for a Critical or Important finding. Use **Incomplete review** when unavailable
   evidence prevents a conclusion and no blocking issue has already been established. Use **No blocking findings** when

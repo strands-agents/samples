@@ -24,6 +24,8 @@ enum Outcome {
     Failed,
     CouldNotStart,
     TimedOut,
+    #[cfg(feature = "hosted")]
+    ReportedByGithub,
 }
 
 #[derive(Clone, Serialize)]
@@ -34,6 +36,35 @@ pub struct Verification {
     stdout_tail: String,
     stderr_tail: String,
     execution_detail: Option<String>,
+    #[cfg(feature = "hosted")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    github_actions: Option<GithubActions>,
+}
+
+#[cfg(feature = "hosted")]
+#[derive(Clone, Serialize)]
+pub struct GithubActions {
+    pub workflow: String,
+    pub run_id: u64,
+    pub run_attempt: u64,
+    pub head_sha: String,
+    pub conclusion: String,
+    pub url: String,
+}
+
+#[cfg(feature = "hosted")]
+impl Verification {
+    pub fn github_actions(evidence: GithubActions) -> Self {
+        Self {
+            command: Vec::new(),
+            outcome: Outcome::ReportedByGithub,
+            exit_code: None,
+            stdout_tail: String::new(),
+            stderr_tail: String::new(),
+            execution_detail: None,
+            github_actions: Some(evidence),
+        }
+    }
 }
 
 pub async fn run(repository: &Repository, check: &[String], timeout: Duration) -> Result<Verification> {
@@ -44,6 +75,8 @@ pub async fn run(repository: &Repository, check: &[String], timeout: Duration) -
         stdout_tail: String::new(),
         stderr_tail: String::new(),
         execution_detail: None,
+        #[cfg(feature = "hosted")]
+        github_actions: None,
     };
     let Some((program, arguments)) = check.split_first() else {
         return Ok(verification);

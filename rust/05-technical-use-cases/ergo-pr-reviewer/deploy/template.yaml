@@ -1,0 +1,262 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Review completed GitHub pull request CI runs with Amazon Ergo.
+
+Parameters:
+  GitHubRepository:
+    Type: String
+    AllowedPattern: '[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+'
+    Description: Single GitHub repository in owner/name format.
+  GitHubWorkflowId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+    Description: Numeric ID of the pull request CI workflow.
+  GitHubAppId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+    Description: Numeric GitHub App ID.
+  GitHubWebhookSecretArn:
+    Type: String
+    AllowedPattern: 'arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+'
+    Description: Secrets Manager ARN holding the GitHub webhook secret.
+  GitHubPrivateKeySecretArn:
+    Type: String
+    AllowedPattern: 'arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+'
+    Description: Secrets Manager ARN holding the GitHub App private key PEM.
+  ReviewProvider:
+    Type: String
+    Default: bedrock
+    AllowedValues: [bedrock, openrouter]
+    Description: Hosted model provider.
+  OpenRouterKeySecretArn:
+    Type: String
+    # An ARN-shaped default lets the IAM policy validate before a provider is selected.
+    Default: 'arn:aws:secretsmanager:us-east-1:000000000000:secret:unused'
+    AllowedPattern: '(arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+)?'
+    Description: Secrets Manager ARN holding the OpenRouter API key. Keep the default for Bedrock.
+
+Rules:
+  SeparateGitHubSecrets:
+    Assertions:
+      - Assert: !Not [!Equals [!Ref GitHubWebhookSecretArn, !Ref GitHubPrivateKeySecretArn]]
+        AssertDescription: The webhook secret and App private key must use separate secrets.
+  OpenRouterSecretRequired:
+    RuleCondition: !Equals [!Ref ReviewProvider, openrouter]
+    Assertions:
+      - Assert: !Not
+          - !Or
+            - !Equals [!Ref OpenRouterKeySecretArn, '']
+            - !Equals [!Ref OpenRouterKeySecretArn, 'arn:aws:secretsmanager:us-east-1:000000000000:secret:unused']
+        AssertDescription: Provide OpenRouterKeySecretArn when ReviewProvider is openrouter.
+      - Assert: !Not [!Equals [!Ref GitHubWebhookSecretArn, !Ref OpenRouterKeySecretArn]]
+        AssertDescription: Use separate secrets for the GitHub webhook and OpenRouter key.
+      - Assert: !Not [!Equals [!Ref GitHubPrivateKeySecretArn, !Ref OpenRouterKeySecretArn]]
+        AssertDescription: Use separate secrets for the GitHub App private key and OpenRouter key.
+
+Conditions:
+  UseBedrock: !Equals [!Ref ReviewProvider, bedrock]
+  UseOpenRouter: !Equals [!Ref ReviewProvider, openrouter]
+
+Resources:
+  WebhookApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+
+  ReviewDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+
+  ReviewQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      # Six times the worker's 300-second timeout.
+      VisibilityTimeout: 1800
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt ReviewDeadLetterQueue.Arn
+        maxReceiveCount: 5
+
+  QueueTransportPolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref ReviewQueue, !Ref ReviewDeadLetterQueue]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: sqs:*
+            Resource: [!GetAtt ReviewQueue.Arn, !GetAtt ReviewDeadLetterQueue.Arn]
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  WebhookLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  ReviewWorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  WebhookRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WebhookAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref GitHubWebhookSecretArn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt ReviewQueue.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt WebhookLogs.Arn
+
+  ReviewWorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReviewWorkerAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource:
+                  - !Ref GitHubPrivateKeySecretArn
+                  - !If [UseOpenRouter, !Ref OpenRouterKeySecretArn, !Ref AWS::NoValue]
+              - Effect: Allow
+                Action: [sqs:ReceiveMessage, sqs:DeleteMessage, sqs:GetQueueAttributes]
+                Resource: !GetAtt ReviewQueue.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt ReviewWorkerLogs.Arn
+        - !If
+          - UseBedrock
+          - PolicyName: ErgoBedrockAccess
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action: bedrock:InvokeModelWithResponseStream
+                  Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.ergo-1.0'
+                - Effect: Allow
+                  Action: bedrock:InvokeModelWithResponseStream
+                  Resource:
+                    - !Sub 'arn:${AWS::Partition}:bedrock:us-east-1::foundation-model/amazon.ergo-1.0'
+                    - !Sub 'arn:${AWS::Partition}:bedrock:us-east-2::foundation-model/amazon.ergo-1.0'
+                    - !Sub 'arn:${AWS::Partition}:bedrock:us-west-1::foundation-model/amazon.ergo-1.0'
+                    - !Sub 'arn:${AWS::Partition}:bedrock:us-west-2::foundation-model/amazon.ergo-1.0'
+                  Condition:
+                    ArnEquals:
+                      bedrock:InferenceProfileArn: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.ergo-1.0'
+          - !Ref AWS::NoValue
+
+  WebhookFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      Dockerfile: deploy/Dockerfile
+      DockerContext: ..
+      DockerImage: ergo-pr-reviewer
+      DockerTag: al2023-arm64
+    Properties:
+      PackageType: Image
+      Architectures: [arm64]
+      ImageConfig:
+        Command: [webhook]
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt WebhookRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref WebhookLogs
+      Environment:
+        Variables:
+          GITHUB_REPOSITORY: !Ref GitHubRepository
+          GITHUB_WORKFLOW_ID: !Ref GitHubWorkflowId
+          GITHUB_WEBHOOK_SECRET_ARN: !Ref GitHubWebhookSecretArn
+          REVIEW_QUEUE_URL: !Ref ReviewQueue
+      Events:
+        GitHubWebhook:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WebhookApi
+            Path: /github
+            Method: POST
+            PayloadFormatVersion: '2.0'
+
+  ReviewWorkerFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      Dockerfile: deploy/Dockerfile
+      DockerContext: ..
+      DockerImage: ergo-pr-reviewer
+      DockerTag: al2023-arm64
+    Properties:
+      PackageType: Image
+      Architectures: [arm64]
+      ImageConfig:
+        Command: [worker]
+      MemorySize: 512
+      EphemeralStorage:
+        Size: 2048
+      Timeout: 300
+      ReservedConcurrentExecutions: 1
+      Role: !GetAtt ReviewWorkerRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref ReviewWorkerLogs
+      Environment:
+        Variables:
+          GITHUB_REPOSITORY: !Ref GitHubRepository
+          GITHUB_WORKFLOW_ID: !Ref GitHubWorkflowId
+          GITHUB_APP_ID: !Ref GitHubAppId
+          GITHUB_PRIVATE_KEY_SECRET_ARN: !Ref GitHubPrivateKeySecretArn
+          REVIEW_PROVIDER: !Ref ReviewProvider
+          REVIEW_BEDROCK_REGION: !Ref AWS::Region
+          OPENROUTER_KEY_SECRET_ARN: !If [UseOpenRouter, !Ref OpenRouterKeySecretArn, '']
+      Events:
+        QueuedReview:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt ReviewQueue.Arn
+            BatchSize: 1
+
+Outputs:
+  WebhookUrl:
+    Description: Payload URL for the GitHub App webhook.
+    Value: !Sub 'https://${WebhookApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/github'
+  WebhookLogGroup:
+    Description: CloudWatch Logs group for the ingress Lambda.
+    Value: !Ref WebhookLogs
+  ReviewWorkerLogGroup:
+    Description: CloudWatch Logs group for the review worker.
+    Value: !Ref ReviewWorkerLogs
+  ReviewDeadLetterQueueUrl:
+    Description: URL of the queue that receives jobs after five failed deliveries.
+    Value: !Ref ReviewDeadLetterQueue
