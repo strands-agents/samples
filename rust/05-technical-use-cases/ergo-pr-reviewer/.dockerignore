@@ -1,0 +1,8 @@
+*
+!Cargo.toml
+!Cargo.lock
+!review-prompt.md
+!src/
+!src/**
+!deploy/
+!deploy/Dockerfile
