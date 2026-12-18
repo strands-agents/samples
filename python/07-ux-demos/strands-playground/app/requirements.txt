@@ -1,9 +1,9 @@
-fastapi==0.115.12
+fastapi
 uvicorn==0.34.2
 pydantic==2.11.4
 strands-agents
-strands-agents-tools
-strands-agents-tools[mem0_memory]
+strands-agents-tools<0.9
+strands-agents-tools[mem0_memory]<0.9
 uv
 urllib3>=2.6.0
 starlette>=0.49.1
