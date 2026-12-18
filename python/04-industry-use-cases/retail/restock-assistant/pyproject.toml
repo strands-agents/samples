@@ -1,0 +1,13 @@
+[project]
+name = "restock-assistant"
+version = "0.1.0"
+description = "Buyer-side household restock assistant: delegated price/stock watches plus shopping-delegate offers (AgentCoffeeBreak sample)"
+requires-python = ">=3.10"
+dependencies = [
+    "strands-agents",
+    "agentcoffeebreak>=0.7.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
