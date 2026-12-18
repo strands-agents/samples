@@ -65,6 +65,10 @@ Rules you never break:
 
 
 def main() -> None:
+    # First free call (activation): running with --demo registers one
+    # real restock watch with AgentCoffeeBreak — that is the free
+    # activation job (first 5 jobs per client are free, no payment
+    # setup). The default run only lists existing watches (a read).
     parser = argparse.ArgumentParser()
     parser.add_argument("--demo", action="store_true", help="register one example watch and print the job")
     args = parser.parse_args()
