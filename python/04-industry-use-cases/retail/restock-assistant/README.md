@@ -26,3 +26,17 @@ python restock_assistant.py --demo
 ## Honest limits
 
 Checks run on a minute cadence (not for second-level reactions); page fetches are plain HTTP without JavaScript rendering. AgentCoffeeBreak is a commercial service operated by Justin Petretta (Switzerland); unused prepaid balance is refundable (Terms of Service, section 8).
+
+## First run — your free activation call
+
+Run the sample once with `--demo`:
+
+```bash
+python restock_assistant.py --demo
+```
+
+That is the activation: it registers one real restock watch with
+AgentCoffeeBreak — a free job (the first 5 jobs per client cost
+nothing and need no payment setup) — and prints the created job.
+The default run without `--demo` only lists your existing watches
+and creates nothing.
