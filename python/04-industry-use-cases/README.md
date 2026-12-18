@@ -24,6 +24,7 @@ Real-world agent applications organized by domain.
 | Folder | Description |
 |--------|-------------|
 | [`custom-orchestration-airline-assistant`](./logistics/custom-orchestration-airline-assistant/) | Airline customer service demonstrating four orchestration patterns (ReAct, REWOO, REWOO-ReAct Hybrid, Reflexion) using GraphBuilder with tau-bench dataset |
+| [`incident-aware-routing`](./logistics/incident-aware-routing/) | Application-level routing that answers repetitive incident status lookups before the Strands agent loop, with an offline benchmark showing the effect on unrelated traffic under a shared model quota |
 
 ### Marketing
 

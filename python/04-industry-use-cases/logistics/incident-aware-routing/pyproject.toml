@@ -1,0 +1,31 @@
+[project]
+name = "sample-strands-incident-aware-routing"
+version = "0.1.0"
+description = "Route repetitive incident status lookups before the Strands agent loop to protect unrelated traffic."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "strands-agents==1.69.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["incident_routing"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
