@@ -1537,6 +1537,18 @@
       "slug": "python/protocols/a2a-native"
     },
     {
+      "id": "python/03-integrate/protocols/battle-training-mcp",
+      "language": "python",
+      "category": "integrate",
+      "categoryLabel": "Integrate",
+      "title": "Battle Training MCP",
+      "description": "Connect a Strands Agent to the public battle.training Season 3 tactical tank arena MCP server (https://api.battle.training/mcp) over Streamable HTTP transport — with zero OAuth or API keys required to inspect the arena, discover all 21…",
+      "tags": [],
+      "path": "python/03-integrate/protocols/battle-training-mcp",
+      "url": "https://github.com/strands-agents/samples/tree/main/python/03-integrate/protocols/battle-training-mcp",
+      "slug": "python/protocols/battle-training-mcp"
+    },
+    {
       "id": "python/03-integrate/tools/exa",
       "language": "python",
       "category": "integrate",
