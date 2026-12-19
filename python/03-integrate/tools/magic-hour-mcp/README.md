@@ -10,60 +10,57 @@ This sample connects `strands.tools.mcp.MCPClient` directly to Magic Hour's host
 
 ## Prerequisites
 
-- Python 3.10+
-- Configured credentials for your Strands model provider (Amazon Bedrock by default; see [Strands Agents Model Providers](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/))
-- A Magic Hour API key from the [Magic Hour Developer Portal](https://magichour.ai/developer?tab=api-keys)
+Use Python 3.10 or later. You can list the tools before setting up either account.
+To run prompts, configure a [Strands model provider](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/) (Amazon Bedrock by default) and get a [Magic Hour API key](https://magichour.ai/developer?tab=api-keys).
 
 ## Setup
 
-1. Install dependencies:
+Install the dependencies and list the public tools.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python magic_hour_agent.py --list-tools
 ```
 
-2. Configure environment variables:
+This checks the connection without sending an API key or calling a model. Discovery alone cannot verify your key.
+
+For prompts, copy the example and set `MAGIC_HOUR_API_KEY` in the local `.env` file. Keep that file private.
 
 ```bash
 cp .env.example .env
 ```
 
-Set `MAGIC_HOUR_API_KEY` in `.env` (or export it in your shell):
-
-```bash
-export MAGIC_HOUR_API_KEY="mhk_live_your_key_here"
-```
-
-Optionally override the MCP endpoint URL:
-
-- `https://mcp.magichour.ai/?profile=core` (default): compact core tool profile
-- `https://mcp.magichour.ai/`: full Magic Hour MCP tool catalog
+The default `MAGIC_HOUR_MCP_URL` is `https://mcp.magichour.ai/?profile=core`. It includes `ping`, creation tools and project waits. Use `https://mcp.magichour.ai/` for the full catalog, including credit estimates and `list_video_projects`.
 
 ## Usage
 
-### 1. Verify connectivity and list available tools (no credits spent)
+### Run a single prompt
+
+Your model provider may charge for prompts. This first prompt uses a read-only tool available in both catalogs. It does not spend Magic Hour credits.
 
 ```bash
-python magic_hour_agent.py --list-tools
+python magic_hour_agent.py "Call only ping and report whether the Magic Hour server responded."
 ```
 
-### 2. Run a single prompt
-
-Start with a read-only prompt (no credits spent):
+This optional image generation spends Magic Hour credits. Save the project ID before retrying a timed-out wait.
 
 ```bash
-python magic_hour_agent.py "List my recent Magic Hour projects to confirm the MCP connection works."
+python magic_hour_agent.py "Generate a 16:9 cyberpunk rain street scene image once. Report the project ID and wait until the download URL is ready."
 ```
 
-Or run a generation workflow (generation tools bill Magic Hour credits):
+### Resume a project
+
+Replace `YOUR_IMAGE_PROJECT_ID` with the saved ID. If you lost the ID, check [My Library](https://magichour.ai/my-library) before starting another generation.
 
 ```bash
-python magic_hour_agent.py "Generate a 16:9 cyberpunk rain street scene image and wait until the download URL is ready."
+python magic_hour_agent.py "Call only wait_for_image_project with id YOUR_IMAGE_PROJECT_ID. Report the status and return the exact URL if complete."
 ```
 
-### 3. Interactive mode
+Use `wait_for_video_project` or `wait_for_audio_project` for the corresponding media type. Keep signed URLs private.
+
+### Interactive mode
 
 Run without arguments for a multi-turn CLI session:
 
@@ -91,6 +88,7 @@ https://mcp.magichour.ai/?profile=core
 
 - [Magic Hour](https://magichour.ai)
 - [Magic Hour MCP Overview](https://magichour.ai/mcp)
+- [Strands MCP client example](https://docs.magichour.ai/integration/strands-agents) (the full example creates an image if you have no saved project)
 - [Magic Hour API Documentation](https://docs.magichour.ai)
 - [Magic Hour MCP Repository](https://github.com/magichourhq/magic-hour-mcp)
 - [Strands Agents MCP Tools Documentation](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/tools/mcp-tools/)
