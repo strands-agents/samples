@@ -1549,6 +1549,18 @@
       "slug": "python/tools/exa"
     },
     {
+      "id": "python/03-integrate/tools/magic-hour-mcp",
+      "language": "python",
+      "category": "integrate",
+      "categoryLabel": "Integrate",
+      "title": "Magic Hour MCP",
+      "description": "Connect a Strands Agent to Magic Hour's hosted remote Streamable HTTP MCP server (https://mcp.magichour.ai/) to generate and edit AI videos, images, and audio without running a local MCP server.",
+      "tags": [],
+      "path": "python/03-integrate/tools/magic-hour-mcp",
+      "url": "https://github.com/strands-agents/samples/tree/main/python/03-integrate/tools/magic-hour-mcp",
+      "slug": "python/tools/magic-hour-mcp"
+    },
+    {
       "id": "python/03-integrate/tools/nova-act",
       "language": "python",
       "category": "integrate",
