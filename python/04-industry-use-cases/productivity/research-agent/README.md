@@ -172,10 +172,35 @@ Different models have different strengths - the agent can automatically choose t
 "Research the current state of autonomous vehicles and create a competitive analysis report"
 ```
 
-### Data Analysis  
+### Data Analysis
+
+Before plotting a trend, check whether a repeated line represents a second sale.
+Run this example from the research agent directory with Python alone, without AWS credentials or a model:
+
+```bash
+python3 check_sales.py
 ```
-"Analyze this CSV file and create visualizations showing trends over time"
+
+[The check](check_sales.py) compares two 12-row CSV exports. Only the last sale ID changes.
+Repeating A03 gives 11 sales and 110 units. Changing it to A12 gives 12 sales and
+120 units. Both exports flag A07 for a missing region and include its units in week 2.
+
+Print each CSV with the command below, replacing A03 with A12 for the second run.
+Paste each export below this prompt in a separate agent session:
+
+```bash
+python3 -c "from check_sales import sales_csv; print(sales_csv('A03'))"
 ```
+
+
+```text
+Count each sale_id once. Ignore exact repeats and stop if rows with the same ID
+disagree. List IDs with missing regions but keep their units in the totals.
+Show the sales count and weekly unit totals, then plot units by week.
+```
+
+Compare the chart with the check. Week 1 should rise from 60 to 70 units
+between exports. Week 2 should stay at 50.
 
 ### Code & Tech Research
 ```
