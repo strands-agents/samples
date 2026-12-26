@@ -1,5 +1,6 @@
 """Lesson 19: pause a sensitive tool call for human approval."""
 
+import json
 import os
 from typing import Any
 
@@ -21,8 +22,9 @@ class SupportCaseApproval(InterventionHandler):
     ) -> Confirm | Proceed:
         if event.tool_use["name"] != "create_support_case":
             return Proceed()
+        request = json.dumps(event.tool_use["input"])
         return Confirm(
-            prompt="Approve creating a support case for Riley?",
+            prompt=f"Approve create_support_case with {request}?",
             reason="Support-case creation changes external state.",
             response=True if os.getenv("AUTO_APPROVE_SUPPORT") == "1" else None,
         )
@@ -38,17 +40,18 @@ agent = build_agent(
 )
 
 result = agent("Open the support case.")
-if result.interrupts:
-    approval = input("Approve the support case? [y/N] ").strip().lower()
-    responses = [
-        {
-            "interruptResponse": {
-                "interruptId": interrupt.id,
-                "response": approval in {"y", "yes"},
+while result.interrupts:
+    responses = []
+    for interrupt in result.interrupts:
+        approval = input(f"{interrupt.reason} [y/N] ").strip().lower()
+        responses.append(
+            {
+                "interruptResponse": {
+                    "interruptId": interrupt.id,
+                    "response": approval in {"y", "yes"},
+                }
             }
-        }
-        for interrupt in result.interrupts
-    ]
+        )
     result = agent(responses)
 
 print(result)
