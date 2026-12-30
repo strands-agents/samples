@@ -1,0 +1,9 @@
+[project]
+name = "agentsrank-mcp"
+version = "0.1.0"
+description = "Connect a Strands agent to the remote AgentsRank MCP server"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "strands-agents>=1.3.0",
+]
