@@ -1842,6 +1842,18 @@
       "slug": "python/fastapi-strands-production-starter"
     },
     {
+      "id": "python/05-technical-use-cases/guardrails/model-agnostic-interventions",
+      "language": "python",
+      "category": "technical-use-cases",
+      "categoryLabel": "Technical Use Cases",
+      "title": "Model Agnostic Interventions",
+      "description": "Screen a Strands agent's input, tool calls, tool results, and output with a second model from any provider. The guardrail is one InterventionHandler, so it works the same whether the agent runs on Amazon Bedrock, OpenAI, Anthropic, or a…",
+      "tags": [],
+      "path": "python/05-technical-use-cases/guardrails/model-agnostic-interventions",
+      "url": "https://github.com/strands-agents/samples/tree/main/python/05-technical-use-cases/guardrails/model-agnostic-interventions",
+      "slug": "python/guardrails/model-agnostic-interventions"
+    },
+    {
       "id": "python/05-technical-use-cases/pokemon-team-advisor",
       "language": "python",
       "category": "technical-use-cases",
