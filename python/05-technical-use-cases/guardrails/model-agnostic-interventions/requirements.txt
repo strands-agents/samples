@@ -1,0 +1,2 @@
+strands-agents[litellm]>=1.71.0
+pytest>=8.0.0  # Offline tests only
